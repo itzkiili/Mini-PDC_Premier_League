@@ -5,7 +5,7 @@
 import { b64encode, b64decode } from "../kern/hilfen.js";
 import { gh } from "../kern/zustand.js";
 
-function apiHeaders() {
+export function apiHeaders() {
   return {
     "Authorization": "Bearer " + gh.token,
     "Accept": "application/vnd.github+json",

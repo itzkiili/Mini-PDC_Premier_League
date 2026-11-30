@@ -6,10 +6,11 @@
 // =====================================================================
 import { el } from "../kern/dom.js";
 import { plural } from "../kern/hilfen.js";
-import { state } from "../kern/zustand.js";
+import { state, gh } from "../kern/zustand.js";
 import { tippList } from "../auswertung/tippspiel.js";
 import { nameBtn } from "./spielerkarte.js";
 import { openTippspiele } from "../bearbeiten/tippspiele.js";
+import { fetchKicktipp } from "../bearbeiten/kicktipp.js";
 
 // "15.11.2026" -> sortierbare Zahl 20261115 (ohne Datum: 0)
 function dateKey(d) {
@@ -88,7 +89,7 @@ function tippCard(t) {
 let selected = null;
 
 // In der Leiste ohne vorangestelltes „Tippspiel“: „Tippspiel WM“ -> „WM“
-function shortName(name) { return name.replace(/^tippspiel\s*[:\-–]?\s*/i, "") || name; }
+function shortName(name) { return name.replace(/^(tippspiel|kicktipp)\s*[:\-–]?\s*/i, "") || name; }
 
 export function renderTippspiele() {
   const box = document.getElementById("tipp-view");
@@ -105,6 +106,8 @@ export function renderTippspiele() {
   if (state.editing) {
     box.appendChild(el("div", { class: "row tipp-edit" }, [
       el("button", { type: "button", class: "btn primary", text: "🔮 Tippspiele bearbeiten", onclick: openTippspiele }),
+      gh.connected ? el("button", { type: "button", class: "btn", text: state.kicktippBusy ? "Kicktipp wird abgerufen …" : "⟳ Kicktipp abrufen",
+        disabled: state.kicktippBusy ? "disabled" : null, title: "Punkte aus der Kicktipp-Gesamtübersicht übernehmen", onclick: fetchKicktipp }) : null,
     ]));
   }
   if (!list.length) {

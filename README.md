@@ -202,3 +202,19 @@ Der Zähler schreibt nach jeder Aufnahme das laufende Spiel (nur die Liste der A
 - Sicherheitsregeln: `werkzeuge/firebase-regeln.json` – in der Firebase-Konsole unter *Realtime Database → Regeln* einfügen und veröffentlichen. Lesen darf jeder, schreiben nur unter `live/` im Format des Zählers.
 - Nach dem Übernehmen oder Verwerfen wird das Spiel gelöscht; alte Einträge (älter als 3 Stunden, beendete nach 15 Minuten) werden nicht mehr angezeigt.
 - Im Zähler-Menü lässt sich die Übertragung pro Gerät ausschalten. Die offiziellen Ergebnisse laufen weiter über GitHub.
+
+## Kicktipp abrufen
+
+Die Tipprunde läuft auf [Kicktipp](https://www.kicktipp.de/mini-pdc-premier-league/gesamtuebersicht). Im Bearbeiten-Modus (mit GitHub-Verbindung) holt der Knopf **„⟳ Kicktipp abrufen“** im Abschnitt *Tippspiele* den aktuellen Stand:
+
+1. Die App startet die GitHub Action **„Kicktipp abrufen“** (`.github/workflows/kicktipp.yml`).
+2. Die Action liest die Kicktipp-Gesamtübersicht (`werkzeuge/kicktipp.mjs`) und trägt **jeden Kicktipp-Spieltag als Tippspiel** ein („Kicktipp Spieltag 1“ … „Kicktipp Finale“). Die Kicktipp-Punkte sind die Tipp-Punkte; der Beste bekommt **3 Punkte** für die Tabelle (bei Gleichstand jeder Beste).
+3. Die App lädt den neuen Stand und meldet, was übernommen wurde.
+
+Tippspiele aus Kicktipp tragen `kicktipp: <Spalte>` und werden bei jedem Abrufen ersetzt; selbst angelegte Tippspiele bleiben unberührt. Ein Kicktipp-Spieltag, der noch läuft, hat vorläufige Werte.
+
+Einstellungen in `werkzeuge/kicktipp.json`: Kicktipp-Gruppe, Punkte für den Besten und `namen` für Kicktipp-Namen, die anders heißen als in der Liga (z. B. `"Kili": "Kilian"`). Nicht zugeordnete Namen meldet die App nach dem Abrufen.
+
+**Der GitHub-Token braucht dafür zusätzlich „Actions: Read and write“.** Ohne diese Berechtigung lässt sich die Action auf GitHub unter *Actions → Kicktipp abrufen → Run workflow* auch von Hand starten.
+
+Tests: `node werkzeuge/kicktipp-test.mjs` (mit einer echten Kicktipp-Seite als Beispiel in `werkzeuge/testdaten/`).
