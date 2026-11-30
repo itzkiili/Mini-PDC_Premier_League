@@ -22,3 +22,4 @@ jobs:
           git add werkzeuge/testdaten/kicktipp-lauf.txt
           git commit -q -m "Kicktipp-Testlauf (Ausgabe)"
           git push -q
+# Lauf 2

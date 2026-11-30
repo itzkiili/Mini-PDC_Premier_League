@@ -123,7 +123,7 @@ async function main(argv) {
   if (arg("--html")) html = readFileSync(arg("--html"), "utf8");
   else {
     const url = "https://www.kicktipp.de/" + konfig.gruppe + "/gesamtuebersicht" + (konfig.tippsaisonId ? "?tippsaisonId=" + konfig.tippsaisonId : "");
-    const r = await fetch(url, { headers: { "User-Agent": "Mini-PDC-Liga (GitHub Action, Knopf „Kicktipp abrufen“)" } });
+    const r = await fetch(url, { headers: { "User-Agent": "Mini-PDC-Liga (GitHub Action Kicktipp abrufen)" } });
     if (!r.ok) throw new Error("Kicktipp antwortet mit Fehler " + r.status + " (" + url + ").");
     html = await r.text();
   }
