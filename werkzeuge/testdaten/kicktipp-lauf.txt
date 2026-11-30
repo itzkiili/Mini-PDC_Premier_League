@@ -1,10 +1,11 @@
 == node v20.20.2
-Fehler: Cannot convert argument to a ByteString because the character at index 36 has a value of 8222 which is greater than 255.
-exit 1
+Kicktipp: keine Änderung
+Spalten: 20, Teilnehmer: Kilian
+exit 0
 == Nachricht
-cat: /tmp/n.txt: No such file or directory
+Kicktipp: keine Änderung
 == Tests
 ✓ 15 Tests bestanden.
 ✓ 126 Tests bestanden.
 == git
-?? werkzeuge/testdaten/kicktipp-lauf.txt
+ M werkzeuge/testdaten/kicktipp-lauf.txt
