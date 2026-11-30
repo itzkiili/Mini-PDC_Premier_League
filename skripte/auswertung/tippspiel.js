@@ -4,6 +4,8 @@
 //  gehen:  { name, datum, tipps: { "Kilian": 7, "Leon": 4 }, punkte: 5 }
 //    tipps   Punkte jedes Spielers im Tippspiel (bestimmen den Gewinner)
 //    punkte  Punkte für die Ligatabelle, die nur der Gewinner bekommt
+//    kicktipp  (optional) Spalte in der Kicktipp-Gesamtübersicht, aus der das
+//              Tippspiel stammt; wird beim Abrufen ersetzt
 //  Gewinner: die meisten Tipp-Punkte (mehr als 0), bei Gleichstand alle.
 //  Die Punkte zählen in der Gesamttabelle (Spalte „Tipp“), nicht als Bonus.
 // =====================================================================
@@ -28,9 +30,10 @@ export function tippList(liga) {
       const name = clean(n), v = toNum(t.tipps[n]);
       if (name && v !== null) tipps[name] = Math.round(v);
     });
-    const p = toNum(t.punkte);
+    const p = toNum(t.punkte), k = toNum(t.kicktipp);
     return { name: clean(t.name) || "Tippspiel", datum: clean(t.datum), tipps: tipps,
-      punkte: p !== null ? Math.round(p) : TIPP_PUNKTE, sieger: winnersOf(tipps) };
+      punkte: p !== null ? Math.round(p) : TIPP_PUNKTE, sieger: winnersOf(tipps),
+      kicktipp: k !== null ? k : null };   // Spalte bei Kicktipp (aus „Kicktipp abrufen“)
   });
 }
 

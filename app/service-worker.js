@@ -6,7 +6,7 @@
 //  aktuell sind); nur ohne Verbindung wird die gespeicherte Fassung gezeigt.
 //  Nach Änderungen an der Dateiliste CACHE_VERSION hochzählen.
 // =====================================================================
-const CACHE_VERSION = "liga-v24";
+const CACHE_VERSION = "liga-v25";
 
 // Für die Nutzung ohne Internet vorab gespeichert.
 // Neue Datei in skripte/? Hier eintragen (werkzeuge/pruefen.mjs meldet fehlende).
@@ -57,6 +57,7 @@ const CORE = [
   "skripte/bearbeiten/verschluesselung.js",
   "skripte/bearbeiten/zusammenfuehren.js",
   "skripte/bearbeiten/tippspiele.js",
+  "skripte/bearbeiten/kicktipp.js",
   "skripte/kern/daten.js",
   "skripte/kern/dom.js",
   "skripte/kern/hilfen.js",

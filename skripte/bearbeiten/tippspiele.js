@@ -64,6 +64,8 @@ export function openTippspiele() {
     markWinners();
 
     return el("div", { class: "tipp-card" }, [
+      t.kicktipp !== undefined && t.kicktipp !== null
+        ? el("p", { class: "note", text: "Aus Kicktipp – Änderungen hier werden beim nächsten „Kicktipp abrufen“ überschrieben." }) : null,
       el("div", { class: "tipp-fields" }, [
         el("label", { class: "field" }, [document.createTextNode("Name"), name]),
         el("label", { class: "field" }, [document.createTextNode("Datum"), datum]),
