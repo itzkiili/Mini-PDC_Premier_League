@@ -97,7 +97,10 @@ export function renderTippspiele() {
   // Wie bei den Spieltagen: ältestes links, neuestes rechts
   const raw = Array.isArray(state.liga.tippspiele) ? state.liga.tippspiele : [];
   const list = tippList(state.liga).map(function (t, i) { return Object.assign(t, { idx: i, raw: raw[i] }); })
-    .sort(function (a, b) { return dateKey(a.datum) - dateKey(b.datum) || b.idx - a.idx; });
+    .sort(function (a, b) {
+      return dateKey(a.datum) - dateKey(b.datum) ||
+        (a.kicktipp !== null && b.kicktipp !== null ? a.kicktipp - b.kicktipp : 0) || b.idx - a.idx;
+    });
 
   if (state.editing) {
     box.appendChild(el("div", { class: "row tipp-edit" }, [
