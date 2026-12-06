@@ -202,6 +202,7 @@ Der Zähler schreibt nach jeder Aufnahme das laufende Spiel (nur die Liste der A
 - Sicherheitsregeln: `werkzeuge/firebase-regeln.json` – in der Firebase-Konsole unter *Realtime Database → Regeln* einfügen und veröffentlichen. Lesen darf jeder, schreiben nur unter `live/` im Format des Zählers.
 - Nach dem Übernehmen oder Verwerfen wird das Spiel gelöscht; alte Einträge (älter als 3 Stunden, beendete nach 15 Minuten) werden nicht mehr angezeigt.
 - Im Zähler-Menü lässt sich die Übertragung pro Gerät ausschalten. Die offiziellen Ergebnisse laufen weiter über GitHub.
+- Die Live-Ansicht ist eine Anzeigetafel im Stil einer TV-Grafik (Format und Leg, je Spieler Bild, Average, Legs und Rest, Checkout-Weg beim Spieler am Wurf) in den Farben der Seite; ⛶ schaltet sie auf Tablet oder Fernseher in den Vollbildmodus.
 
 ## Kicktipp abrufen
 

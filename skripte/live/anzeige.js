@@ -10,7 +10,9 @@ import { LABELS } from "../kern/konstanten.js";
 import { el, getDialog, openDialog } from "../kern/dom.js";
 import { state, render } from "../kern/zustand.js";
 import { replay, summary } from "../zaehler/spiel.js";
-import { playerPanel, formatText } from "../zaehler/anzeige.js";
+import { formatText } from "../zaehler/anzeige.js";
+import { minDarts, checkoutWeg } from "../zaehler/checkout.js";
+import { profileAvatar } from "../anzeige/profil.js";
 import { callerAvailable, callerSettings, callsAfterVisit, speak, silence, warmUp } from "../zaehler/caller.js";
 import { watchLive, liveEnabled } from "./verbindung.js";
 
@@ -137,14 +139,71 @@ function iconBtn(text, title, onclick, on) {
   return el("button", { type: "button", class: "zl-btn zl-icon" + (on ? " on" : ""), text: text, title: title, "aria-label": title, onclick: onclick });
 }
 
+// ---------------------------------------------------------------------
+//  Anzeigetafel (wie eine TV-Grafik): Kopfstreifen mit Format und Leg,
+//  je Spieler eine Zeile mit Bild, Name, Average, Legs und Rest; beim
+//  Spieler am Wurf der Checkout-Weg als Fähnchen.
+// ---------------------------------------------------------------------
+function dec1(v) { return v.toFixed(1).replace(".", ","); }
+
+function tafel(g, m, s, sum) {
+  const f = m.format;
+  const legNr = s.done ? s.legList.length : s.legs[0] + s.legs[1] + 1;
+  const formatTeile = [String(f.start), f.ein === "double" ? "DI" : "SI",
+    f.aus === "double" ? "DO" : f.aus === "master" ? "MO" : "SO"].join("-");
+  const head = el("div", { class: "lt-head" }, [
+    el("img", { class: "lt-logo", src: "app/icons/icon-192.png", alt: "" }),
+    el("div", { class: "lt-title" }, [
+      el("b", { text: formatTeile + " · " + (s.done ? "Spielende" : "Leg " + legNr) }),
+      el("span", { text: (LABELS[g.id] || g.id) + " · Spieltag " + g.nr + " · " + formatText(f).split(" · ").pop() }),
+    ]),
+    el("span", { class: "lt-col", text: "Legs" }),
+    el("span", { class: "lt-col", text: "Rest" }),
+  ]);
+  const rows = [0, 1].map(function (i) {
+    const p = sum[i];
+    const atThrow = !s.done && s.turn === i;
+    const rest = s.rest[i];
+    const waiting = f.ein === "double" && rest === f.start;
+    const weg = atThrow && !waiting && rest <= 170 && minDarts(rest, f.aus) !== null ? checkoutWeg(rest, f.aus) : null;
+    const visits = s.stats[i].visits;
+    const last = visits.length ? visits[visits.length - 1] : null;
+    const info = [p.avg !== null ? "Ø " + dec1(p.avg) : null, last !== null ? "zuletzt " + last : null].filter(Boolean).join(" · ");
+    return el("div", { class: "lt-row" + (atThrow ? " at" : "") + (s.done && s.winner === i ? " won" : "") }, [
+      weg ? el("div", { class: "lt-co", title: "Checkout-Weg" }, [el("span", { text: weg.join(" → ") })]) : null,
+      el("div", { class: "lt-who" }, [
+        profileAvatar(m.players[i]),
+        el("div", { class: "lt-name" }, [
+          el("b", { text: m.players[i] }),
+          el("span", { class: "lt-info", text: info || " " }),
+          weg ? el("span", { class: "lt-co-inline", text: weg.join(" → ") }) : null,
+        ]),
+        atThrow ? el("span", { class: "lt-dot", title: "am Wurf", "aria-label": "am Wurf" }) : null,
+      ]),
+      el("div", { class: "lt-box legs", text: String(s.legs[i]) }),
+      el("div", { class: "lt-box rest", text: String(rest) }),
+    ]);
+  });
+  return el("div", { class: "lt" }, [head].concat(rows));
+}
+
+// Fester Rahmen im Fenster: Vollbild geht nur für ihn (nicht für <dialog>),
+// und bei neuen Aufnahmen wird nur sein Inhalt ersetzt, damit Vollbild bleibt
+function frameOf(dlg) {
+  let f = dlg.querySelector(":scope > .live-frame");
+  if (!f) { dlg.innerHTML = ""; f = el("div", { class: "live-frame" }); dlg.appendChild(f); }
+  f.innerHTML = "";
+  return f;
+}
+
 function drawLive() {
   const dlg = getDialog("live-dialog");
-  dlg.innerHTML = "";
+  const frame = frameOf(dlg);
   const g = games[openKey];
   const close = iconBtn("✕", "Schließen", function () { dlg.close(); });
   if (!g) {
-    dlg.appendChild(el("div", { class: "zl-bar" }, [close, el("div", { class: "zl-bar-text" }, [el("span", { class: "zl-title", text: "Live" })]), el("span", { class: "zl-icon-space" })]));
-    dlg.appendChild(el("div", { class: "zl-body" }, [el("p", { class: "live-empty", text: "Dieses Spiel wird gerade nicht mehr live übertragen. Das Ergebnis erscheint im Turnierbaum, sobald es gespeichert ist." })]));
+    frame.appendChild(el("div", { class: "zl-bar" }, [close, el("div", { class: "zl-bar-text" }, [el("span", { class: "zl-title", text: "Live" })]), el("span", { class: "zl-icon-space" })]));
+    frame.appendChild(el("div", { class: "zl-body" }, [el("p", { class: "live-empty", text: "Dieses Spiel wird gerade nicht mehr live übertragen. Das Ergebnis erscheint im Turnierbaum, sobald es gespeichert ist." })]));
     return;
   }
   const m = g.match;
@@ -163,14 +222,14 @@ function drawLive() {
     }, sound) : null,
     document.fullscreenEnabled ? iconBtn("⛶", "Vollbild (Anzeigetafel)", function () {
       if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
-      else dlg.requestFullscreen().catch(function () {});
+      else frame.requestFullscreen().catch(function () {});
     }) : null,
   ]);
   const kids = [];
   if (!m.events.length) {
     kids.push(el("div", { class: "zl-banner" }, [el("b", { text: "Gleich geht's los" }), el("span", { text: m.players[m.starter] + " beginnt" })]));
   }
-  kids.push(el("div", { class: "zl-board" }, [0, 1].map(function (i) { return playerPanel(m, s, sum, i, !s.done); })));
+  kids.push(tafel(g, m, s, sum));
   if (s.done) {
     kids.push(el("div", { class: "zl-banner" }, [
       el("b", { text: m.players[s.winner] + " gewinnt " + Math.max(s.legs[0], s.legs[1]) + ":" + Math.min(s.legs[0], s.legs[1]) }),
@@ -192,6 +251,6 @@ function drawLive() {
       ]);
     })));
   }
-  dlg.appendChild(bar);
-  dlg.appendChild(el("div", { class: "zl-body live-body" }, [el("div", { class: "zl-play" }, kids)]));
+  frame.appendChild(bar);
+  frame.appendChild(el("div", { class: "zl-body live-body" }, [el("div", { class: "lt-wrap" }, kids)]));
 }
