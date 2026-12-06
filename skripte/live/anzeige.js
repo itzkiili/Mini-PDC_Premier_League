@@ -14,7 +14,7 @@ import { formatText } from "../zaehler/anzeige.js";
 import { minDarts, checkoutWeg } from "../zaehler/checkout.js";
 import { profileAvatar } from "../anzeige/profil.js";
 import { callerAvailable, callerSettings, callsAfterVisit, speak, silence, warmUp } from "../zaehler/caller.js";
-import { watchLive, liveEnabled, deviceId } from "./verbindung.js";
+import { watchLive, liveEnabled, deviceId, postReaction, removeReactions, watchReactions } from "./verbindung.js";
 
 const MAX_ALT = 3 * 60 * 60 * 1000;      // älter: nicht mehr anzeigen
 const ENDE_ALT = 15 * 60 * 1000;         // beendete Spiele noch so lange zeigen
@@ -144,6 +144,7 @@ export function openLive(key) {
     dlg.dataset.ready = "1";
     dlg.addEventListener("close", function () {
       openKey = null; silence();
+      watchReactionsFor(null);
       if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
     });
   }
@@ -218,8 +219,64 @@ function tafel(g, m, s, sum) {
 function frameOf(dlg) {
   let f = dlg.querySelector(":scope > .live-frame");
   if (!f) { dlg.innerHTML = ""; f = el("div", { class: "live-frame" }); dlg.appendChild(f); }
-  f.innerHTML = "";
+  // Inhalt ersetzen, die Ebene für fliegende Reaktionen bleibt (Animationen laufen weiter)
+  Array.prototype.slice.call(f.children).forEach(function (c) { if (!c.classList.contains("lt-fly")) c.remove(); });
+  if (!f.querySelector(":scope > .lt-fly")) f.appendChild(el("div", { class: "lt-fly", "aria-hidden": "true" }));
   return f;
+}
+
+// ---------------------------------------------------------------------
+//  Reaktionen: Zuschauer tippen ein Emoji, es fliegt bei allen über die Tafel
+// ---------------------------------------------------------------------
+export const REAKTIONEN = [["feuer", "🔥"], ["ziel", "🎯"], ["klatsch", "👏"], ["schock", "😱"], ["lachen", "😂"]];
+const EMOJI = REAKTIONEN.reduce(function (o, r) { o[r[0]] = r[1]; return o; }, {});
+const PAUSE = 1000;          // pro Handy höchstens eine Reaktion pro Sekunde
+const FRISCH = 20000;        // ältere Reaktionen nicht mehr fliegen lassen
+const AUFRAEUMEN = 60000;    // älter: beim nächsten Absenden löschen
+let stopReactions = null, reactionKey = null, seen = {}, reactionTree = {}, lastSent = 0;
+
+function fly(code) {
+  const layer = document.querySelector("#live-dialog .lt-fly");
+  if (!layer || !EMOJI[code]) return;
+  const e = el("span", { class: "lt-emoji", text: EMOJI[code] });
+  e.style.left = (8 + Math.random() * 84) + "%";
+  e.style.setProperty("--drift", Math.round(Math.random() * 80 - 40) + "px");
+  layer.appendChild(e);
+  setTimeout(function () { e.remove(); }, 2600);
+}
+
+function watchReactionsFor(key) {
+  if (reactionKey === key) return;
+  if (stopReactions) stopReactions();
+  reactionKey = key; seen = {}; reactionTree = {};
+  stopReactions = key ? watchReactions(key, function (tree, first) {
+    reactionTree = tree || {};
+    Object.keys(reactionTree).forEach(function (id) {
+      if (seen[id]) return;
+      seen[id] = true;
+      const r = reactionTree[id];
+      // Beim Verbinden nur ganz frische zeigen, nicht alles von vorher
+      if (r && (!first || Date.now() - Number(r.t) < FRISCH)) fly(r.e);
+    });
+  }) : null;
+}
+
+function react(code) {
+  const now = Date.now();
+  if (!openKey || now - lastSent < PAUSE) return;
+  lastSent = now;
+  fly(code);   // sofort beim eigenen Tipp
+  const key = openKey;
+  postReaction(key, code).then(function (id) { if (id) seen[id] = true; });
+  // Alte Reaktionen wegräumen
+  const old = Object.keys(reactionTree).filter(function (id) { return now - Number(reactionTree[id].t) > AUFRAEUMEN; });
+  if (old.length) removeReactions(key, old);
+}
+
+function reactionBar() {
+  return el("div", { class: "lt-react", role: "group", "aria-label": "Reagieren" }, REAKTIONEN.map(function (r) {
+    return el("button", { type: "button", class: "lt-react-btn", text: r[1], "aria-label": "Reaktion " + r[1], onclick: function () { react(r[0]); } });
+  }));
 }
 
 function drawLive() {
@@ -235,6 +292,7 @@ function drawLive() {
   const m = g.match;
   const s = replay(m);
   const sum = summary(m);
+  watchReactionsFor(openKey);
   const bar = el("div", { class: "zl-bar" }, [
     close,
     el("div", { class: "zl-bar-text" }, [
@@ -278,5 +336,6 @@ function drawLive() {
     })));
   }
   frame.appendChild(bar);
+  kids.push(reactionBar());
   frame.appendChild(el("div", { class: "zl-body live-body" }, [el("div", { class: "lt-wrap" }, kids)]));
 }

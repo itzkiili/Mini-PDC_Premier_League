@@ -216,6 +216,7 @@ Der Zähler schreibt nach jeder Aufnahme das laufende Spiel (nur die Liste der A
 - Im Zähler-Menü lässt sich die Übertragung pro Gerät ausschalten. Die offiziellen Ergebnisse laufen weiter über GitHub.
 - **Immer nur ein Handy pro Spiel:** Jedes Gerät überträgt eine zufällige Kennung (`geraet`). Zählt schon ein anderes Handy, wird aus „▶ Live zählen“ ein „● Live ansehen“; kam seit 5 Minuten nichts mehr (z. B. Akku leer), darf ein anderes Handy übernehmen und beim selben Stand weiterzählen. Das alte Handy überträgt dann nicht mehr („⚠ Nicht live“).
 - Läuft ein Spiel live, zeigt der Kasten „Nächstes Spiel“ oben dieses Spiel mit Legstand und einem Knopf „● Live ansehen“.
+- **Reaktionen:** In der Live-Ansicht tippen Zuschauer 🔥 🎯 👏 😱 😂 – das Emoji fliegt bei allen, die zuschauen, über die Tafel (höchstens eine Reaktion pro Sekunde und Handy; im Zähler selbst nicht). Gespeichert unter `reaktionen/<spiel>` in Firebase; ältere als eine Minute räumt der nächste Absender weg, am Spielende löscht der Zähler alle.
 - Die Live-Ansicht ist eine Anzeigetafel im Stil einer TV-Grafik (Format und Leg, je Spieler Bild, Average, Legs und Rest, Checkout-Weg beim Spieler am Wurf) in den Farben der Seite; ⛶ schaltet sie auf Tablet oder Fernseher in den Vollbildmodus.
 
 ## Kicktipp abrufen

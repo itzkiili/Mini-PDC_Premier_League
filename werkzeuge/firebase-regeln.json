@@ -2,6 +2,21 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "reaktionen": {
+      ".read": true,
+      "$spiel": {
+        ".write": "!newData.exists()",
+        ".validate": "$spiel.matches(/^s[0-9]{1,3}-[A-Za-z0-9]{1,8}$/)",
+        "$r": {
+          ".write": "!data.exists() || !newData.exists()",
+          ".validate": "newData.hasChildren(['e', 't'])",
+          "e": { ".validate": "newData.isString() && newData.val().matches(/^(feuer|ziel|klatsch|schock|lachen)$/)" },
+          "t": { ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 60000" },
+          "g": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
     "live": {
       ".read": true,
       "$spiel": {

@@ -46,6 +46,25 @@ export function deleteLive(key) {
     .then(function (r) { return r.ok; }, function () { return false; });
 }
 
+// ---------- Reaktionen (🔥 🎯 …) beim Zuschauen ----------
+//  reaktionen/<spiel>/<id> = { e: "feuer", t: Serverzeit, g: Gerät }
+//  Sie werden nicht dauerhaft gebraucht: ältere als eine Minute räumt der
+//  nächste Absender weg, beim Ende des Live-Spiels löscht der Zähler alle.
+export function postReaction(key, code) {
+  return fetch(url("reaktionen/" + key), { method: "POST",
+    body: JSON.stringify({ e: code, t: { ".sv": "timestamp" }, g: deviceId() }) })
+    .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
+    .then(function (j) { return j && j.name ? j.name : null; });
+}
+
+export function removeReactions(key, ids) {
+  if (ids && !ids.length) return Promise.resolve(true);
+  const req = ids
+    ? fetch(url("reaktionen/" + key), { method: "PATCH", body: JSON.stringify(ids.reduce(function (o, id) { o[id] = null; return o; }, {})) })
+    : fetch(url("reaktionen/" + key), { method: "DELETE", keepalive: true });
+  return req.then(function (r) { return r.ok; }, function () { return false; });
+}
+
 // Wert an einem Pfad wie „/s7-HF1/events“ im Baum setzen (null = löschen)
 function setAt(tree, path, data, merge) {
   const parts = path.split("/").filter(Boolean);
@@ -74,16 +93,25 @@ function setAt(tree, path, data, merge) {
 
 // Mithören: onChange(alleLiveSpiele) bei jeder Änderung; Ergebnis: stop()
 export function watchLive(onChange, onState) {
+  return watchPath("live", function (tree) { liveSeen.tree = tree; onChange(tree); }, onState);
+}
+
+// Reaktionen eines Spiels mithören: onChange(alleReaktionen, ersterStand)
+export function watchReactions(key, onChange) {
+  let first = true;
+  return watchPath("reaktionen/" + key, function (tree) { onChange(tree, first); first = false; });
+}
+
+function watchPath(path, onChange, onState) {
   if (!liveEnabled() || typeof EventSource === "undefined") return function () {};
   let tree = {};
-  const es = new EventSource(url("live"));
+  const es = new EventSource(url(path));
   const handle = function (merge) {
     return function (ev) {
       let msg;
       try { msg = JSON.parse(ev.data); } catch (e) { return; }
       if (!msg || typeof msg.path !== "string") return;
       tree = setAt(tree, msg.path, msg.data, merge) || {};
-      liveSeen.tree = tree;
       onChange(tree);
     };
   };
