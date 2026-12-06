@@ -14,6 +14,7 @@ Website für unsere Dartliga: Gesamttabelle, alle Spieltage mit Turnierbaum, Spi
 - **Spielerkarte:** Klick auf einen Namen zeigt Statistiken, den Platzierungsverlauf, die Bilanz gegen jeden Gegner, Lieblings- und Angstgegner
 - **Direktvergleich** zweier Spieler: direkte Duelle, Saisonwerte als Balken, gemeinsamer Verlauf
 - **Live Scoring:** Während jemand mit dem Live-Zähler zählt, sehen alle anderen das Spiel live – über die Leiste „● LIVE“ über den Spieltagen oder am Spiel im Turnierbaum. Die Live-Ansicht zeigt Rest, Legs, Average, letzte Aufnahmen und Checkout-Weg, auf Wunsch mit Caller-Ansagen und als Vollbild-Tafel (Tablet/Fernseher). Übertragen wird über Firebase (siehe unten)
+- **Saisonrückblick:** In der Spielerkarte „🎞 Saisonrückblick“ – Karten zum Durchwischen im Liga-Design (Platz und Punkte, Bilanz, Scoring, Highlights, bester Abend, Lieblings- und Angstgegner, Erfolge der Saison) und „Als Bild teilen“ (1080 × 1350, z. B. für WhatsApp). Bei archivierten Saisons zeigt eine Leiste über der Tabelle alle Rückblicke
 - **Spielbericht:** Klick auf ein gespieltes Spiel (im Turnierbaum oder bei den direkten Duellen) zeigt dessen Statistik im Nachhinein – Average, First 9, Checkout-Quote, 100+/140+ und bei Spielen aus dem Live-Zähler auch High Finish, kürzestes Leg, 180er und den Legverlauf
 - **Saisonfinale:** vorläufiges Bracket der Top 8 nach aktuellem Tabellenstand
 - **Bearbeiten-Modus:** Spieler, Legs, Average, Missed Doubles und Bonuswerte direkt auf der Seite eintragen, mit Passwort geschützt und automatisch auf GitHub gespeichert
@@ -151,6 +152,7 @@ skripte/
     spielerkarte.js   Spielerkarte
     vergleich.js      Direktvergleich zweier Spieler
     tippspiele.js     Abschnitt „Tippspiele“: Wertung und Ergebnisse
+    rueckblick.js     Saisonrückblick (Karten, Bild zum Teilen)
     spielbericht.js   Statistik eines gespielten Spiels (Spielbericht)
     weltrangliste.js  ewige Elo-Rangliste
     naechstes-spiel.js  „Nächstes Spiel“ oben auf der Seite

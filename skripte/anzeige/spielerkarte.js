@@ -1,6 +1,7 @@
 // =====================================================================
 //  Spielerkarte: Statistik, Platzierungsverlauf, Bilanz gegen jeden Gegner
 // =====================================================================
+import { openRecap } from "./rueckblick.js";
 import { el, svg, getDialog, openDialog, closeDialog, closeButton } from "../kern/dom.js";
 import { fmtAvg, pct } from "../kern/hilfen.js";
 import { state } from "../kern/zustand.js";
@@ -35,6 +36,7 @@ export function openPlayer(name) {
       ]),
       closeButton(dlg),
     ]),
+    st.days ? el("button", { type: "button", class: "btn rc-open", text: "🎞 Saisonrückblick", onclick: function () { openRecap(name); } }) : null,
     statTiles(st),
     factList(st),
     achievementsSection(name),

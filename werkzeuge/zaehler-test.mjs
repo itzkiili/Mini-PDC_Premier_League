@@ -308,6 +308,31 @@ eq("Spezial: High Finish und kürzestes Leg (nur Bonus)", day.bonus, { Anna: { c
   eq("Ohne Stand", [standText(null, now), standText("kaputt", now)], ["", ""]);
 }
 
+// ---------- Saisonrückblick (mit den echten Daten) ----------
+{
+  const fs = await import("node:fs");
+  const z = await import("../skripte/kern/zustand.js");
+  const { parseDataFile } = await import("../skripte/kern/daten.js");
+  const { resolveAll } = await import("../skripte/auswertung/spieltag.js");
+  const { computeStandings } = await import("../skripte/auswertung/tabelle.js");
+  const { playerStats } = await import("../skripte/auswertung/statistik.js");
+  const { recapFor } = await import("../skripte/auswertung/rueckblick.js");
+  const d = parseDataFile(fs.readFileSync(new URL("../daten/ergebnisse.js", import.meta.url), "utf8"));
+  const alt = { liga: z.state.liga, days: z.state.days, resolved: z.state.resolved, rows: z.state.rows };
+  z.state.liga = d.liga; z.state.days = d.tage; z.state.resolved = resolveAll(d.tage);
+  z.state.rows = computeStandings(z.state.resolved).rows;
+  const top = z.state.rows[0];
+  const r = recapFor(top.name), st = playerStats(top.name);
+  eq("Rückblick: Platz und Punkte wie Tabelle", [r.rank, r.points], [top.rank, top.points]);
+  eq("Rückblick: Bilanz wie Spielerkarte", [r.matches.w, r.matches.l, r.n180 >= st.n180], [st.w, st.l, true]);
+  const siege = z.state.resolved.filter(function (x) { return x.places.some(function (p) { return p.place === 1 && p.name === top.name; }); }).length;
+  eq("Rückblick: Spieltagsiege", r.dayWins, siege);
+  eq("Rückblick: bester Abend ist ein Spieltag des Spielers", z.state.resolved.some(function (x) { return x.nr === r.bestDay.nr && x.players.indexOf(top.name) >= 0; }), true);
+  eq("Rückblick: bester Average ≥ Saison-Average", !r.bestAvg || r.avg === null || r.bestAvg.value >= r.avg, true);
+  eq("Rückblick: Unbekannter Spieler", recapFor("Niemand"), null);
+  Object.assign(z.state, alt);
+}
+
 if (fails.length) {
   console.log("✗ " + fails.length + " von " + (ok + fails.length) + " Tests fehlgeschlagen:\n  " + fails.join("\n  "));
   process.exit(1);
