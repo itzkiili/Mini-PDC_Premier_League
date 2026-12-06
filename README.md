@@ -194,6 +194,12 @@ skripte/
 - **Neue Datei in `skripte/`?** In `app/service-worker.js` in die Liste `CORE` eintragen und `CACHE_VERSION` hochzählen. `node werkzeuge/pruefen.mjs` meldet vergessene Einträge, falsche Importe und Tippfehler.
 - Änderungen am Zähler: `node werkzeuge/zaehler-test.mjs` prüft Checkouts, Bust, Legs, Statistik und das Übernehmen.
 
+## Aktualität in der App
+
+- Oben unter dem Liga-Namen steht, wann zuletzt gespeichert wurde („Stand: heute 21:43“). Gesetzt beim Speichern in der App und beim Kicktipp-Abruf.
+- Der Service Worker fragt alle eigenen Dateien und auch die Seite selbst beim Server nach (GitHub Pages würde Browsern sonst erlauben, sie bis zu 10 Minuten aus dem Zwischenspeicher zu nehmen); ohne Internet zeigt er die gespeicherte Fassung.
+- Nach dem Speichern braucht GitHub Pages meist etwa eine Minute. In der installierten App oben nach unten ziehen lädt neu; nach mehr als 10 Minuten im Hintergrund lädt sie von selbst neu.
+
 ## Live Scoring (Firebase)
 
 Der Zähler schreibt nach jeder Aufnahme das laufende Spiel (nur die Liste der Aufnahmen) in die **Firebase Realtime Database**; alle Zuschauer hören über die Web-Schnittstelle mit (Server-Sent Events) und rechnen den Stand selbst aus. Es wird keine Firebase-Bibliothek geladen.

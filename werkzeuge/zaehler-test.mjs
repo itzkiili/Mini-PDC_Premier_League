@@ -297,6 +297,17 @@ eq("Spezial: High Finish und kürzestes Leg (nur Bonus)", day.bonus, { Anna: { c
   eq("171+: Saisonwert", row.n171, 1);
 }
 
+// ---------- „Stand: …“ oben auf der Seite ----------
+{
+  const { standText } = await import("../skripte/anzeige/seite.js");
+  const now = new Date(2026, 11, 6, 22, 15);
+  eq("Stand heute", standText(new Date(2026, 11, 6, 21, 43).toISOString(), now), "heute 21:43");
+  eq("Stand gestern", standText(new Date(2026, 11, 5, 23, 59).toISOString(), now), "gestern 23:59");
+  eq("Stand älter", standText(new Date(2026, 10, 28, 21, 5).toISOString(), now), "28.11. 21:05");
+  eq("Stand letztes Jahr", standText(new Date(2025, 11, 30, 20, 0).toISOString(), now), "30.12.2025 20:00");
+  eq("Ohne Stand", [standText(null, now), standText("kaputt", now)], ["", ""]);
+}
+
 if (fails.length) {
   console.log("✗ " + fails.length + " von " + (ok + fails.length) + " Tests fehlgeschlagen:\n  " + fails.join("\n  "));
   process.exit(1);

@@ -97,8 +97,23 @@ function renderHeader(resolved, rows) {
   document.getElementById("liga-name").textContent = name;
   document.title = name + " – Tabelle & Spieltage";
   const played = resolved.filter(function (d) { return d.complete; }).length;
+  const stand = standText(state.liga.stand);
   document.getElementById("liga-sub").textContent =
-    played + (played === 1 ? " Spieltag" : " Spieltage") + " abgeschlossen · " + rows.length + " Spieler";
+    played + (played === 1 ? " Spieltag" : " Spieltage") + " abgeschlossen · " + rows.length + " Spieler" +
+    (stand ? " · Stand: " + stand : "");
+}
+
+// Zeitpunkt der letzten Speicherung, z. B. „heute 21:43“, „gestern 22:10“, „28.11. 21:05“
+export function standText(iso, now) {
+  const d = iso ? new Date(iso) : null;
+  if (!d || isNaN(d.getTime())) return "";
+  now = now || new Date();
+  const zeit = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  const tag = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+  const diff = Math.round((tag(now) - tag(d)) / 86400000);
+  if (diff === 0) return "heute " + zeit;
+  if (diff === 1) return "gestern " + zeit;
+  return d.getDate() + "." + (d.getMonth() + 1) + "." + (d.getFullYear() !== now.getFullYear() ? d.getFullYear() : "") + " " + zeit;
 }
 
 // Punktetabelle im Abschnitt „Modus & Punkte“
