@@ -16,7 +16,7 @@ export function safeLink(url) {
 }
 
 // Nur Bilder aus daten/bilder/ oder per https
-function safeImg(path) {
+export function safeImg(path) {
   const p = String(path || "").trim();
   return (p.indexOf(PROFILE_IMG_DIR) === 0 || /^https:\/\//i.test(p)) ? p : "";
 }

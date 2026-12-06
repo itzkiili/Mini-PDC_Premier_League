@@ -14,6 +14,7 @@ import { renderStandings, playedDays, previousRanks } from "./tabelle.js";
 import { renderSeasonFinal } from "./saisonfinale.js";
 import { renderTippspiele } from "./tippspiele.js";
 import { renderLiveBar } from "../live/anzeige.js";
+import { renderRecapBar } from "./rueckblick.js";
 import { dayView } from "./spieltag.js";
 import { renderNextMatch } from "./naechstes-spiel.js";
 import { renderFooter } from "./fusszeile.js";
@@ -42,6 +43,7 @@ function renderPage() {
   renderTippspiele();
   renderNameList(standings.rows);
   renderLiveBar();
+  renderRecapBar();
   renderDayTabs(resolved);
   renderDay(resolved);
   renderHeader(resolved, standings.rows);

@@ -1,0 +1,28 @@
+# Automatische Tests: laufen bei jeder Pull Request und bei jedem Push auf main.
+# Ergebnis als grüner Haken / rotes Kreuz in der PR; ein Klick zeigt, was fehlschlägt.
+# Lokal genauso:  node werkzeuge/pruefen.mjs && node werkzeuge/zaehler-test.mjs && node werkzeuge/kicktipp-test.mjs
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Dateien prüfen (Service Worker, Importe, Syntax)
+        run: node werkzeuge/pruefen.mjs
+      - name: Zähler und Auswertung
+        run: node werkzeuge/zaehler-test.mjs
+      - name: Kicktipp abrufen
+        run: node werkzeuge/kicktipp-test.mjs
