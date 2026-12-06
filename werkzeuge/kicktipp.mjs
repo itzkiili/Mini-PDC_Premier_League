@@ -143,6 +143,7 @@ async function main(argv) {
   const res = applyKicktipp(data.liga, ranking, konfig, Object.keys(bekannt), heuteText());
   const liga = Object.assign({}, data.liga);
   if (res.tippspiele.length) liga.tippspiele = res.tippspiele; else delete liga.tippspiele;
+  liga.stand = new Date().toISOString();   // „Stand: …“ oben auf der Seite
   // Nur schreiben, wenn sich an den Kicktipp-Tippspielen etwas geändert hat
   const changed = !!(res.neu || res.geaendert || res.entfernt);
   if (changed) writeFileSync(file, serialize(liga, data.tage));

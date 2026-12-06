@@ -6,7 +6,7 @@
 //  aktuell sind); nur ohne Verbindung wird die gespeicherte Fassung gezeigt.
 //  Nach Änderungen an der Dateiliste CACHE_VERSION hochzählen.
 // =====================================================================
-const CACHE_VERSION = "liga-v27";
+const CACHE_VERSION = "liga-v28";
 
 // Für die Nutzung ohne Internet vorab gespeichert.
 // Neue Datei in skripte/? Hier eintragen (werkzeuge/pruefen.mjs meldet fehlende).
@@ -130,12 +130,19 @@ self.addEventListener("fetch", function (event) {
   // Eigene Dateien immer beim Server nachfragen, nicht aus dem Browser-Zwischenspeicher:
   // Ergebnisse sind so sofort aktuell, und nach einem Update passen alle
   // Programmdateien (skripte/) zusammen. Unveränderte Dateien kosten dabei
-  // nur eine kurze Rückfrage (304). Seitenaufrufe selbst bleiben unverändert.
-  const fresh = req.mode === "navigate" ? req : new Request(req, { cache: "no-cache" });
+  // nur eine kurze Rückfrage (304).
+  // Auch die Seite selbst (index.html) beim Server nachfragen: GitHub Pages erlaubt
+  // Browsern sonst, sie bis zu 10 Minuten aus dem Zwischenspeicher zu nehmen.
+  // Seitenaufrufe lassen sich nicht umbauen, daher eine eigene Anfrage an dieselbe
+  // Adresse; bei einer Weiterleitung (z. B. ohne „/“ am Ende) die normale Anfrage.
+  const load = req.mode === "navigate"
+    ? fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
+        .then(function (res) { return res.redirected ? fetch(req) : res; }, function () { return fetch(req); })
+    : fetch(new Request(req, { cache: "no-cache" }));
 
   // Eigene Dateien: Netz zuerst, bei Erfolg Speicher aktualisieren, offline aus dem Speicher
   event.respondWith(
-    fetch(fresh).then(function (res) {
+    load.then(function (res) {
       if (res && res.ok) {
         const copy = res.clone();
         caches.open(CACHE_VERSION).then(function (c) { c.put(req, copy); });
