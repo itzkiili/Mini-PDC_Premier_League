@@ -194,6 +194,10 @@ skripte/
 - **Neue Datei in `skripte/`?** In `app/service-worker.js` in die Liste `CORE` eintragen und `CACHE_VERSION` hochzählen. `node werkzeuge/pruefen.mjs` meldet vergessene Einträge, falsche Importe und Tippfehler.
 - Änderungen am Zähler: `node werkzeuge/zaehler-test.mjs` prüft Checkouts, Bust, Legs, Statistik und das Übernehmen.
 
+## Automatische Tests
+
+Bei jeder Pull Request und jedem Push auf `main` laufen die Tests als GitHub Action („Tests“, `.github/workflows/tests.yml`): Prüfskript (`werkzeuge/pruefen.mjs`), Zähler und Auswertung (`werkzeuge/zaehler-test.mjs`) und Kicktipp (`werkzeuge/kicktipp-test.mjs`). In der PR erscheint ein grüner Haken oder ein rotes Kreuz; ein Klick darauf zeigt, welcher Test fehlschlägt.
+
 ## Aktualität in der App
 
 - Oben unter dem Liga-Namen steht, wann zuletzt gespeichert wurde („Stand: heute 21:43“). Gesetzt beim Speichern in der App und beim Kicktipp-Abruf.
