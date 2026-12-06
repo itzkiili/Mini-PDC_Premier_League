@@ -61,14 +61,34 @@ export function getDialog(id) {
       if (e.target === e.currentTarget) e.currentTarget.close();
     });
     dlg.addEventListener("close", dropFocusAfterClose);
+    dlg.addEventListener("close", function () { setTimeout(unlockScroll, 0); });
   }
   return dlg;
 }
 
 // Fenster öffnen und den Fokus auf das Fenster selbst legen
 // (sonst markiert der Browser das erste Element mit einem Rahmen)
+// Solange ein Fenster offen ist, steht die Seite dahinter still (auch am iPhone:
+// dort hilft nur, den Inhalt festzuhalten und die Scroll-Position zu merken)
+let lockedY = null;
+function lockScroll() {
+  if (lockedY !== null) return;
+  lockedY = window.scrollY;
+  document.body.style.top = -lockedY + "px";
+  document.documentElement.classList.add("dlg-open");
+}
+function unlockScroll() {
+  if (lockedY === null || document.querySelector("dialog[open]")) return;
+  const y = lockedY;
+  lockedY = null;
+  document.documentElement.classList.remove("dlg-open");
+  document.body.style.top = "";
+  window.scrollTo({ top: y, left: 0, behavior: "instant" });
+}
+
 export function openDialog(dlg) {
   if (!dlg.open) dlg.showModal();
+  lockScroll();
   dlg.focus({ preventScroll: true });
   dlg.scrollTop = 0;
 }
