@@ -1,0 +1,30 @@
+# Vorübergehend: listet die Namen auf Kicktipp (für die Zuordnung)
+name: Kicktipp-Namen
+on:
+  push:
+    branches: [feature/kicktipp]
+    paths: [.github/workflows/kicktipp-namen.yml]
+permissions:
+  contents: write
+jobs:
+  namen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          curl -sSL -A "Mini-PDC-Liga" https://www.kicktipp.de/mini-pdc-premier-league/gesamtuebersicht -o /tmp/kt.html
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs';
+            import { parseRanking } from './werkzeuge/kicktipp.mjs';
+            const r = parseRanking(readFileSync('/tmp/kt.html','utf8'));
+            r.teilnehmer.forEach(t => console.log(t.name + ' | ' + JSON.stringify(t.punkte)));
+          " > werkzeuge/testdaten/kicktipp-namen.txt 2>&1 || true
+          cp /tmp/kt.html werkzeuge/testdaten/kicktipp-gesamtuebersicht-aktuell.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add werkzeuge/testdaten
+          git commit -q -m "Kicktipp-Namen (Ausgabe)"
+          git push -q
