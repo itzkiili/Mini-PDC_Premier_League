@@ -1,0 +1,7 @@
+{
+  "_hinweis": "Einstellungen für „Kicktipp abrufen“. gruppe = Teil der Adresse kicktipp.de/<gruppe>/. punkte = bekommt pro Kicktipp-Spieltag nur der Beste. namen = Kicktipp-Name → Name in der Liga, falls sie sich unterscheiden (Groß-/Kleinschreibung egal). tippsaisonId leer = aktuelle Kicktipp-Saison.",
+  "gruppe": "mini-pdc-premier-league",
+  "tippsaisonId": "",
+  "punkte": 3,
+  "namen": {}
+}

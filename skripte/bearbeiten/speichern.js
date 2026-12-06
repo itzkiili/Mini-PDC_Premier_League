@@ -50,6 +50,12 @@ export async function saveToGitHub() {
   renderEditBar();
 }
 
+// Neuen Stand von GitHub laden (z. B. nachdem „Kicktipp abrufen“ gespeichert hat)
+export async function reloadFromGitHub() {
+  await pullAndMerge();
+  render();
+}
+
 // Aktuellen Stand von GitHub holen und mit den eigenen Änderungen zusammenführen
 async function pullAndMerge() {
   const r = await getFile(DATA_FILE);

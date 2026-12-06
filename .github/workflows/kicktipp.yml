@@ -1,0 +1,41 @@
+# Kicktipp abrufen: liest die Kicktipp-Gesamtübersicht und trägt jeden
+# Kicktipp-Spieltag als Tippspiel in daten/ergebnisse.js ein.
+# Gestartet über den Knopf „Kicktipp abrufen“ in der App (Bearbeiten-Modus)
+# oder hier auf GitHub unter Actions → „Kicktipp abrufen“ → Run workflow.
+# Einstellungen: werkzeuge/kicktipp.json
+name: Kicktipp abrufen
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kicktipp
+  cancel-in-progress: false
+jobs:
+  abrufen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Kicktipp lesen und eintragen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          # Hat jemand gleichzeitig in der App gespeichert, auf dessen Stand neu rechnen
+          for versuch in 1 2 3; do
+            git fetch -q origin "$GITHUB_REF_NAME"
+            git reset -q --hard "origin/$GITHUB_REF_NAME"
+            node werkzeuge/kicktipp.mjs --nachricht "$RUNNER_TEMP/nachricht.txt"
+            if git diff --quiet -- daten/ergebnisse.js; then
+              echo "Keine Änderung."
+              exit 0
+            fi
+            git add daten/ergebnisse.js
+            git commit -q -F "$RUNNER_TEMP/nachricht.txt"
+            if git push -q origin "HEAD:$GITHUB_REF_NAME"; then exit 0; fi
+            echo "Gleichzeitig gespeichert – neuer Versuch ($versuch)"
+          done
+          exit 1
