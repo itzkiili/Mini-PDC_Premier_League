@@ -9,6 +9,21 @@
 // =====================================================================
 import { LIVE_DB } from "./konfig.js";
 
+// Zuletzt empfangener Stand aller Live-Spiele (füllt die Live-Ansicht);
+// der Sender prüft damit, ob ein anderes Handy das Spiel zählt
+export const liveSeen = { tree: {} };
+
+// Zufällige Kennung dieses Geräts (bleibt gespeichert): wer zählt welches Spiel
+export function deviceId() {
+  let id = null;
+  try { id = localStorage.getItem("liga.geraet"); } catch (e) { id = null; }
+  if (!id) {
+    id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    try { localStorage.setItem("liga.geraet", id); } catch (e) { /* privat: nur für diese Sitzung */ }
+  }
+  return id;
+}
+
 export function liveEnabled() {
   return !!LIVE_DB && typeof fetch === "function";
 }
@@ -68,6 +83,7 @@ export function watchLive(onChange, onState) {
       try { msg = JSON.parse(ev.data); } catch (e) { return; }
       if (!msg || typeof msg.path !== "string") return;
       tree = setAt(tree, msg.path, msg.data, merge) || {};
+      liveSeen.tree = tree;
       onChange(tree);
     };
   };

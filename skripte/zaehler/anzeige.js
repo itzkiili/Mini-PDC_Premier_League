@@ -20,7 +20,8 @@ import {
   callerSettings, saveCallerSettings, speechAvailable, callerAvailable, callsAtStart, callsAfterVisit, speak, silence, initCaller, warmUp,
 } from "./caller.js";
 
-import { syncLive, liveSendOn, setLiveSend, liveStatus, onLiveStatus } from "../live/sender.js";
+import { syncLive, liveSendOn, setLiveSend, liveStatus, onLiveStatus, takeOverLive } from "../live/sender.js";
+import { countedElsewhere, openLive } from "../live/anzeige.js";
 import { liveEnabled } from "../live/verbindung.js";
 
 const STORE_KEY = "liga.zaehler";
@@ -57,6 +58,12 @@ function btn(text, cls, onclick, attrs) {
 //  Einstieg: Knopf „Live zählen“ an einem offenen Spiel
 // ---------------------------------------------------------------------
 export function scoreButton(day, match) {
+  // Zählt schon ein anderes Handy? Dann hier nur zuschauen (außer es kommt seit 5 Minuten nichts mehr)
+  const other = countedElsewhere(day.nr, match.id);
+  if (other && !other.still) {
+    return el("button", { type: "button", class: "zaehlen live", text: "● Live ansehen", title: "Dieses Spiel zählt gerade ein anderes Handy",
+      onclick: function (e) { e.stopPropagation(); openLive(other.g.key); } });
+  }
   return el("button", { type: "button", class: "zaehlen", text: "▶ Live zählen", title: "Live-Zähler für dieses Spiel öffnen",
     onclick: function (e) { e.stopPropagation(); openScorer(day, match); } });
 }
@@ -68,6 +75,18 @@ onLiveStatus(function () {
 
 export function openScorer(day, match) {
   const key = { liga: state.liga.name || "", nr: day.nr, id: match.id, players: [match.a.name, match.b.name] };
+  // Immer nur ein Handy pro Spiel
+  const other = countedElsewhere(day.nr, match.id);
+  let takeFrom = null;
+  if (other) {
+    if (!other.still) {
+      if (confirm("Dieses Spiel zählt gerade ein anderes Handy live. Es darf immer nur einer zählen.\n\nLive ansehen?")) openLive(other.g.key);
+      return;
+    }
+    const min = Math.round((Date.now() - other.g.updated) / 60000);
+    if (!confirm("Dieses Spiel wurde auf einem anderen Handy gezählt, aber seit " + min + " Minuten kam nichts mehr.\n\nÜbernehmen und hier weiterzählen? Das andere Handy überträgt dann nicht mehr.")) return;
+    takeFrom = other.g.match;
+  }
   const saved = loadCur();
   const same = saved && saved.liga === key.liga && saved.nr === key.nr && saved.id === key.id &&
     JSON.stringify(saved.players) === JSON.stringify(key.players);
@@ -90,6 +109,12 @@ export function openScorer(day, match) {
     } else {
       cur.customFormat = true;   // nicht bei jedem Öffnen wieder fragen
     }
+  }
+  if (takeFrom) {
+    // Beim Stand des anderen Handys weitermachen
+    cur = Object.assign({}, key, { format: Object.assign({}, takeFrom.format), customFormat: true,
+      match: JSON.parse(JSON.stringify(takeFrom)) });
+    takeOverLive(day.nr, match.id);
   }
   Object.assign(ui, { input: "", error: "", ask: null, editFormat: false, menu: false, msg: null });
   saveCur();
@@ -159,8 +184,10 @@ function topBar(s) {
 function liveBadge() {
   if (!liveEnabled() || !liveSendOn() || !cur || !cur.match) return null;
   const st = liveStatus();
-  const text = st === "fehler" ? "⚠ Live" : "● LIVE";
-  const title = st === "fehler" ? "Live-Übertragung: keine Verbindung (es wird weiter versucht)" : st === "ok" ? "Wird live übertragen" : "Verbinde …";
+  const text = st === "fehler" ? "⚠ Live" : st === "fremd" ? "⚠ Nicht live" : "● LIVE";
+  const title = st === "fehler" ? "Live-Übertragung: keine Verbindung (es wird weiter versucht)"
+    : st === "fremd" ? "Dieses Spiel zählt ein anderes Handy – von hier wird nicht übertragen"
+    : st === "ok" ? "Wird live übertragen" : "Verbinde …";
   return el("span", { class: "zl-live " + st, text: text, title: title, "aria-label": title });
 }
 

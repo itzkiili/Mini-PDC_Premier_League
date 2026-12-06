@@ -14,10 +14,11 @@ import { formatText } from "../zaehler/anzeige.js";
 import { minDarts, checkoutWeg } from "../zaehler/checkout.js";
 import { profileAvatar } from "../anzeige/profil.js";
 import { callerAvailable, callerSettings, callsAfterVisit, speak, silence, warmUp } from "../zaehler/caller.js";
-import { watchLive, liveEnabled } from "./verbindung.js";
+import { watchLive, liveEnabled, deviceId } from "./verbindung.js";
 
 const MAX_ALT = 3 * 60 * 60 * 1000;      // älter: nicht mehr anzeigen
 const ENDE_ALT = 15 * 60 * 1000;         // beendete Spiele noch so lange zeigen
+const STILL = 5 * 60 * 1000;             // so lange ohne neue Aufnahme: ein anderes Handy darf übernehmen
 
 let games = {};        // Schlüssel -> { key, nr, id, players, match, done, updated }
 let openKey = null;    // gerade geöffnete Live-Ansicht
@@ -38,7 +39,7 @@ function normalize(key, v) {
   let s;
   try { s = replay(match); } catch (e) { return null; }
   return { key: key, liga: v.liga || "", nr: Number(v.nr), id: String(v.id), players: players, match: match,
-    done: s.done, updated: Number(v.updated) || 0 };
+    done: s.done, updated: Number(v.updated) || 0, geraet: v.geraet || "" };
 }
 
 function visible(g) {
@@ -48,8 +49,13 @@ function visible(g) {
   return age < (g.done ? ENDE_ALT : MAX_ALT);
 }
 
+// Was die Seite außerhalb der Live-Ansicht zeigt: welche Spiele live sind, beendet,
+// von welchem Handy gezählt und ob es still geworden ist (dann darf ein anderes übernehmen)
 function signature(map) {
-  return Object.keys(map).sort().map(function (k) { return k + (map[k].done ? "!" : ""); }).join(",");
+  return Object.keys(map).sort().map(function (k) {
+    const g = map[k];
+    return k + (g.done ? "!" : "") + "@" + g.geraet + (Date.now() - g.updated > STILL ? "~" : "");
+  }).join(",");
 }
 
 function onTree(tree) {
@@ -71,6 +77,26 @@ function onTree(tree) {
 export function initLive() {
   if (!liveEnabled()) return;
   watchLive(onTree);
+  // Ohne neue Aufnahmen kommen keine Daten: „still geworden“ selbst bemerken
+  let last = "";
+  setInterval(function () {
+    const sig = signature(games);
+    if (sig !== last) { last = sig; render(); }
+  }, 30000);
+}
+
+// Wird das Spiel gerade von einem ANDEREN Handy gezählt?
+// Ergebnis: null, oder { g, still } (still = seit 5 Minuten nichts mehr gekommen)
+export function countedElsewhere(nr, id) {
+  const g = liveFor(nr, id);
+  if (!g || g.done || !g.geraet || g.geraet === deviceId()) return null;
+  return { g: g, still: Date.now() - g.updated > STILL };
+}
+
+// Alle sichtbaren Live-Spiele (laufende zuerst)
+export function liveList() {
+  return Object.keys(games).map(function (k) { return games[k]; }).filter(visible)
+    .sort(function (a, b) { return (a.done - b.done) || a.nr - b.nr || a.id.localeCompare(b.id); });
 }
 
 // Laufendes Live-Spiel zu einem Spiel im Turnierbaum (oder null)
