@@ -195,14 +195,17 @@ function tafel(g, m, s, sum) {
     const weg = atThrow && !waiting && rest <= 170 && minDarts(rest, f.aus) !== null ? checkoutWeg(rest, f.aus) : null;
     const visits = s.stats[i].visits;
     const last = visits.length ? visits[visits.length - 1] : null;
-    const info = [p.avg !== null ? "Ø " + dec1(p.avg) : null, last !== null ? "zuletzt " + last : null].filter(Boolean).join(" · ");
+    const avgText = p.avg !== null ? "Ø " + dec1(p.avg) : "";
     return el("div", { class: "lt-row" + (atThrow ? " at" : "") + (s.done && s.winner === i ? " won" : "") }, [
       weg ? el("div", { class: "lt-co", title: "Checkout-Weg" }, [el("span", { text: weg.join(" → ") })]) : null,
       el("div", { class: "lt-who" }, [
         profileAvatar(m.players[i]),
         el("div", { class: "lt-name" }, [
           el("b", { text: m.players[i] }),
-          el("span", { class: "lt-info", text: info || " " }),
+          el("span", { class: "lt-info" }, [
+            document.createTextNode(avgText || "\u00a0"),
+            last !== null ? el("span", { class: "lt-last", text: (avgText ? " · " : "") + "zuletzt " + last }) : null,
+          ]),
           weg ? el("span", { class: "lt-co-inline", text: weg.join(" → ") }) : null,
         ]),
         atThrow ? el("span", { class: "lt-dot", title: "am Wurf", "aria-label": "am Wurf" }) : null,
@@ -231,7 +234,6 @@ function frameOf(dlg) {
 export const REAKTIONEN = [["feuer", "🔥"], ["ziel", "🎯"], ["klatsch", "👏"], ["schock", "😱"], ["lachen", "😂"]];
 const EMOJI = REAKTIONEN.reduce(function (o, r) { o[r[0]] = r[1]; return o; }, {});
 const PAUSE = 1000;          // pro Handy höchstens eine Reaktion pro Sekunde
-const FRISCH = 20000;        // ältere Reaktionen nicht mehr fliegen lassen
 const AUFRAEUMEN = 60000;    // älter: beim nächsten Absenden löschen
 let stopReactions = null, reactionKey = null, seen = {}, reactionTree = {}, lastSent = 0;
 
@@ -249,14 +251,16 @@ function watchReactionsFor(key) {
   if (reactionKey === key) return;
   if (stopReactions) stopReactions();
   reactionKey = key; seen = {}; reactionTree = {};
+  const me = deviceId();
   stopReactions = key ? watchReactions(key, function (tree, first) {
     reactionTree = tree || {};
     Object.keys(reactionTree).forEach(function (id) {
       if (seen[id]) return;
       seen[id] = true;
       const r = reactionTree[id];
-      // Beim Verbinden nur ganz frische zeigen, nicht alles von vorher
-      if (r && (!first || Date.now() - Number(r.t) < FRISCH)) fly(r.e);
+      // Nichts nachträglich: was beim Öffnen schon da war, fliegt nicht mehr.
+      // Eigene Reaktionen sind beim Tippen schon geflogen (kommen sonst doppelt zurück).
+      if (r && !first && r.g !== me) fly(r.e);
     });
   }) : null;
 }
@@ -267,7 +271,7 @@ function react(code) {
   lastSent = now;
   fly(code);   // sofort beim eigenen Tipp
   const key = openKey;
-  postReaction(key, code).then(function (id) { if (id) seen[id] = true; });
+  postReaction(key, code);
   // Alte Reaktionen wegräumen
   const old = Object.keys(reactionTree).filter(function (id) { return now - Number(reactionTree[id].t) > AUFRAEUMEN; });
   if (old.length) removeReactions(key, old);
