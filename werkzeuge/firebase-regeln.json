@@ -8,6 +8,7 @@
         ".write": true,
         ".validate": "$spiel.matches(/^s[0-9]{1,3}-[A-Za-z0-9]{1,8}$/) && newData.hasChildren(['nr', 'id', 'players', 'format', 'starter', 'updated'])",
         "liga": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "geraet": { ".validate": "newData.isString() && newData.val().length <= 40" },
         "nr": { ".validate": "newData.isNumber()" },
         "id": { ".validate": "newData.isString() && newData.val().length <= 8" },
         "starter": { ".validate": "newData.isNumber()" },
