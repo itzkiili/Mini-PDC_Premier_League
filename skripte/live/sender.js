@@ -6,7 +6,7 @@
 //  Pro Gerät abschaltbar (Menü im Zähler); ohne LIVE_DB ist alles aus.
 // =====================================================================
 import { load, store } from "../kern/hilfen.js";
-import { liveEnabled, liveKey, putLive, deleteLive, deviceId, liveSeen } from "./verbindung.js";
+import { liveEnabled, liveKey, putLive, deleteLive, deviceId, liveSeen, removeReactions } from "./verbindung.js";
 
 const SETTING = "liga.live";      // "aus" = auf diesem Gerät nicht übertragen
 const LAST = "liga.liveKey";      // zuletzt übertragenes Spiel (zum Aufräumen)
@@ -52,7 +52,10 @@ export function takeOverLive(nr, id) { takeover = liveKey(nr, id); }
 export function syncLive(cur) {
   const last = load(LAST);
   const key = liveSendOn() && cur && cur.match ? liveKey(cur.nr, cur.id) : null;
-  if (last && last !== key && !foreign(last)) send({ key: last, value: null });   // altes Spiel nicht mehr live
+  if (last && last !== key && !foreign(last)) {   // altes Spiel nicht mehr live
+    send({ key: last, value: null });
+    removeReactions(last);
+  }
   store(LAST, key);
   if (!key) { setStatus("aus"); return; }
   // Immer nur ein Handy pro Spiel: zählt schon ein anderes, hier nichts senden
