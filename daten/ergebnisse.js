@@ -9,6 +9,7 @@
 //  wer die meisten hat, gewinnt (bei Gleichstand alle) und bekommt punkte (Standard 5)
 //  in der Tabelle (Spalte „Tipp“, kein Bonus)
 //  - tippspiele: [{ name: "Tippspiel Grand Slam", datum: "22.11.2026", tipps: { "Kilian": 7, "Leon": 4 }, punkte: 5 }]
+//    kicktipp: N = aus Spalte N der Kicktipp-Gesamtübersicht (wird beim Abrufen ersetzt)
 //
 //  Spielmodus (optional, bei LIGA für die Saison oder bei einem Spieltag):
 //  - modus: { start: 501, ein: "single", aus: "double", legs: 2, legsFinale: 3 }
@@ -62,7 +63,7 @@ const LIGA = {
   // Dieser Spieltag wird beim Öffnen der Seite angezeigt (weglassen = neuester)
   aktuell: 6,
   // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
-  stand: "2026-11-24T00:04:41.512Z",
+  stand: "2026-12-07T17:37:20.608Z",
 };
 
 const SPIELTAGE = [
@@ -394,7 +395,7 @@ const SPIELTAGE = [
   {
     nr: 7,
     datum: "24.11.2026",
-    spieler: ["Tom", "Kilian", "Johannes", "Andres", "Philipp", "Leon", "Ben"],
+    spieler: [null, "Kilian", "Johannes", "Andres", "Philipp", "Leon", "Ben", "Tommy"],
     sieger: {},
   },
 ];
