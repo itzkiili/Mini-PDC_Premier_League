@@ -199,6 +199,7 @@ const CALLER = {
   "name_philipp": "daten/caller/name_philipp.wav?v=1793645022671",
   "name_schoeschoe": "daten/caller/name_schoeschoe.wav?v=1793645022671",
   "name_tom": "daten/caller/name_tom.wav?v=1794250380617",
+  "name_tommy": "daten/caller/name_tommy.wav?v=1796665177863",
   "noscore": "daten/caller/noscore.wav?v=1793645022671",
   "require": "daten/caller/require.wav?v=1793645022671",
   "throwfirst": "daten/caller/throwfirst.wav?v=1793645022671",
