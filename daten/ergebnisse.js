@@ -61,9 +61,9 @@ const LIGA = {
     { name: "Tippspiel Grand Slam", datum: "16.11.2026", tipps: { "Philipp": 16, "Kilian": 8, "Johannes": 14, "Leon": 14, "Ben": 12, "Andres": 12, "Tom": 12 }, punkte: 5 },
   ],
   // Dieser Spieltag wird beim Öffnen der Seite angezeigt (weglassen = neuester)
-  aktuell: 6,
+  aktuell: 7,
   // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
-  stand: "2026-12-07T17:37:20.608Z",
+  stand: "2026-12-07T17:40:54.144Z",
 };
 
 const SPIELTAGE = [
@@ -394,7 +394,7 @@ const SPIELTAGE = [
   },
   {
     nr: 7,
-    datum: "24.11.2026",
+    datum: "07.12.2026",
     spieler: [null, "Kilian", "Johannes", "Andres", "Philipp", "Leon", "Ben", "Tommy"],
     sieger: {},
   },
