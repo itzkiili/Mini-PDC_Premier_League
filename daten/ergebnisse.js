@@ -63,7 +63,7 @@ const LIGA = {
   // Dieser Spieltag wird beim Öffnen der Seite angezeigt (weglassen = neuester)
   aktuell: 7,
   // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
-  stand: "2026-12-07T20:22:41.248Z",
+  stand: "2026-12-07T20:41:09.770Z",
 };
 
 const SPIELTAGE = [
@@ -405,6 +405,7 @@ const SPIELTAGE = [
       P3: "Andres",
       V1: "Leon",
       V2: "Johannes",
+      V3: "Johannes",
     },
     ergebnisse: {
       VF1: { "Philipp": 2, "Leon": 0 },
@@ -415,6 +416,7 @@ const SPIELTAGE = [
       P3: { "Philipp": 0, "Andres": 2 },
       V1: { "Leon": 2, "Tommie": 0 },
       V2: { "Tommie": 0, "Johannes": 2 },
+      V3: { "Leon": 1, "Johannes": 2 },
     },
     bonus: {
       "Andres": { co: 60, leg: 27 },
@@ -422,7 +424,7 @@ const SPIELTAGE = [
       "Ben": { co: 16, leg: 40 },
       "Kilian": { co: 40, leg: 27, n180: 1 },
       "Leon": { co: 32, leg: 30 },
-      "Johannes": { co: 32, leg: 28 },
+      "Johannes": { co: 55, leg: 27 },
     },
     statistik: {
       VF1: { "Philipp": { avg: 28.09, miss: 22, f9: 36, t100: 0, t140: 0, co: 60, leg: 38 }, "Leon": { avg: 28, miss: 33, f9: 47.83, t100: 1, t140: 1 } },
@@ -433,6 +435,7 @@ const SPIELTAGE = [
       P3: { "Philipp": { avg: 36.9, miss: 3, f9: 41.17, t100: 0, t140: 0 }, "Andres": { avg: 45.55, miss: 8, f9: 39, t100: 0, t140: 0, co: 60, leg: 27 } },
       V1: { "Leon": { avg: 43.57, miss: 10, f9: 53.17, t100: 1, t140: 0, co: 32, leg: 30 }, "Tommie": { avg: 30.86, miss: 6, f9: 37, t100: 0, t140: 0 } },
       V2: { "Tommie": { avg: 33.14, miss: 0, f9: 29.17, t100: 0, t140: 0 }, "Johannes": { avg: 48.48, miss: 7, f9: 49.67, t100: 1, t140: 0, co: 32, leg: 28 } },
+      V3: { "Leon": { avg: 44.91, miss: 13, f9: 49.78, t100: 3, t140: 0, co: 2, leg: 34 }, "Johannes": { avg: 45.58, miss: 15, f9: 60.56, t100: 2, t140: 0, co: 55, leg: 27 } },
     },
     verlauf: {
       VF1: [["Philipp", 69, 12], ["Philipp", 38, 60]],
@@ -443,6 +446,7 @@ const SPIELTAGE = [
       P3: [["Andres", 27, 60], ["Andres", 39, 8]],
       V1: [["Leon", 30, 32], ["Leon", 39, 2]],
       V2: [["Johannes", 34, 6], ["Johannes", 28, 32]],
+      V3: [["Leon", 34, 2], ["Johannes", 38, 2], ["Johannes", 27, 55]],
     },
   },
 ];
