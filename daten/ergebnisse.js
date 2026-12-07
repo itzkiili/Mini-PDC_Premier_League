@@ -395,26 +395,26 @@ const SPIELTAGE = [
   {
     nr: 7,
     datum: "07.12.2026",
-    spieler: [null, "Kilian", "Johannes", "Andres", "Philipp", "Leon", "Ben", "Tommie"],
+    spieler: ["Philipp", "Leon", "Ben", "Tommie", "Johannes", "Andres", null, "Kilian"],
     sieger: {
-      VF2: "Andres",
-      VF3: "Philipp",
+      VF1: "Philipp",
+      VF3: "Andres",
     },
     ergebnisse: {
-      VF2: { "Johannes": 0, "Andres": 2 },
-      VF3: { "Philipp": 2, "Leon": 0 },
+      VF1: { "Philipp": 2, "Leon": 0 },
+      VF3: { "Johannes": 0, "Andres": 2 },
     },
     bonus: {
       "Andres": { co: 40, leg: 31 },
       "Philipp": { co: 60, leg: 38 },
     },
     statistik: {
-      VF2: { "Johannes": { avg: 35.08, miss: 14, f9: 45.17, t100: 0, t140: 0 }, "Andres": { avg: 40.08, miss: 10, f9: 44.83, t100: 0, t140: 0, co: 40, leg: 31 } },
-      VF3: { "Philipp": { avg: 28.09, miss: 22, f9: 36, t100: 0, t140: 0, co: 60, leg: 38 }, "Leon": { avg: 28, miss: 33, f9: 47.83, t100: 1, t140: 1 } },
+      VF1: { "Philipp": { avg: 28.09, miss: 22, f9: 36, t100: 0, t140: 0, co: 60, leg: 38 }, "Leon": { avg: 28, miss: 33, f9: 47.83, t100: 1, t140: 1 } },
+      VF3: { "Johannes": { avg: 35.08, miss: 14, f9: 45.17, t100: 0, t140: 0 }, "Andres": { avg: 40.08, miss: 10, f9: 44.83, t100: 0, t140: 0, co: 40, leg: 31 } },
     },
     verlauf: {
-      VF2: [["Andres", 44, 2], ["Andres", 31, 40]],
-      VF3: [["Philipp", 69, 12], ["Philipp", 38, 60]],
+      VF1: [["Philipp", 69, 12], ["Philipp", 38, 60]],
+      VF3: [["Andres", 44, 2], ["Andres", 31, 40]],
     },
   },
 ];
