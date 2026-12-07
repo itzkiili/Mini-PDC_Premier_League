@@ -63,7 +63,7 @@ const LIGA = {
   // Dieser Spieltag wird beim Öffnen der Seite angezeigt (weglassen = neuester)
   aktuell: 7,
   // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
-  stand: "2026-12-07T20:07:12.420Z",
+  stand: "2026-12-07T20:22:41.248Z",
 };
 
 const SPIELTAGE = [
@@ -402,6 +402,7 @@ const SPIELTAGE = [
       VF3: "Andres",
       HF1: "Ben",
       HF2: "Kilian",
+      P3: "Andres",
       V1: "Leon",
       V2: "Johannes",
     },
@@ -411,11 +412,12 @@ const SPIELTAGE = [
       VF3: { "Johannes": 0, "Andres": 2 },
       HF1: { "Philipp": 0, "Ben": 2 },
       HF2: { "Andres": 0, "Kilian": 2 },
+      P3: { "Philipp": 0, "Andres": 2 },
       V1: { "Leon": 2, "Tommie": 0 },
       V2: { "Tommie": 0, "Johannes": 2 },
     },
     bonus: {
-      "Andres": { co: 40, leg: 31 },
+      "Andres": { co: 60, leg: 27 },
       "Philipp": { co: 60, leg: 38 },
       "Ben": { co: 16, leg: 40 },
       "Kilian": { co: 40, leg: 27, n180: 1 },
@@ -428,6 +430,7 @@ const SPIELTAGE = [
       VF3: { "Johannes": { avg: 35.08, miss: 14, f9: 45.17, t100: 0, t140: 0 }, "Andres": { avg: 40.08, miss: 10, f9: 44.83, t100: 0, t140: 0, co: 40, leg: 31 } },
       HF1: { "Philipp": { avg: 24.85, miss: 32, f9: 36.5, t100: 1, t140: 0 }, "Ben": { avg: 25.26, miss: 23, f9: 33.5, t100: 0, t140: 0, co: 16, leg: 52 } },
       HF2: { "Andres": { avg: 39.1, miss: 0, f9: 28.17, t100: 1, t140: 0 }, "Kilian": { avg: 48.48, miss: 15, f9: 74.67, t100: 2, t140: 0, co: 40, leg: 27, n180: 1 } },
+      P3: { "Philipp": { avg: 36.9, miss: 3, f9: 41.17, t100: 0, t140: 0 }, "Andres": { avg: 45.55, miss: 8, f9: 39, t100: 0, t140: 0, co: 60, leg: 27 } },
       V1: { "Leon": { avg: 43.57, miss: 10, f9: 53.17, t100: 1, t140: 0, co: 32, leg: 30 }, "Tommie": { avg: 30.86, miss: 6, f9: 37, t100: 0, t140: 0 } },
       V2: { "Tommie": { avg: 33.14, miss: 0, f9: 29.17, t100: 0, t140: 0 }, "Johannes": { avg: 48.48, miss: 7, f9: 49.67, t100: 1, t140: 0, co: 32, leg: 28 } },
     },
@@ -437,6 +440,7 @@ const SPIELTAGE = [
       VF3: [["Andres", 44, 2], ["Andres", 31, 40]],
       HF1: [["Ben", 67, 2], ["Ben", 52, 16]],
       HF2: [["Kilian", 35, 4], ["Kilian", 27, 40]],
+      P3: [["Andres", 27, 60], ["Andres", 39, 8]],
       V1: [["Leon", 30, 32], ["Leon", 39, 2]],
       V2: [["Johannes", 34, 6], ["Johannes", 28, 32]],
     },
