@@ -63,7 +63,7 @@ const LIGA = {
   // Dieser Spieltag wird beim Öffnen der Seite angezeigt (weglassen = neuester)
   aktuell: 7,
   // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
-  stand: "2026-12-07T19:18:53.528Z",
+  stand: "2026-12-07T19:33:17.712Z",
 };
 
 const SPIELTAGE = [
@@ -401,30 +401,35 @@ const SPIELTAGE = [
       VF2: "Ben",
       VF3: "Andres",
       HF2: "Kilian",
+      V1: "Leon",
     },
     ergebnisse: {
       VF1: { "Philipp": 2, "Leon": 0 },
       VF2: { "Ben": 2, "Tommie": 0 },
       VF3: { "Johannes": 0, "Andres": 2 },
       HF2: { "Andres": 0, "Kilian": 2 },
+      V1: { "Leon": 2, "Tommie": 0 },
     },
     bonus: {
       "Andres": { co: 40, leg: 31 },
       "Philipp": { co: 60, leg: 38 },
       "Ben": { co: 2, leg: 40 },
       "Kilian": { co: 40, leg: 27, n180: 1 },
+      "Leon": { co: 32, leg: 30 },
     },
     statistik: {
       VF1: { "Philipp": { avg: 28.09, miss: 22, f9: 36, t100: 0, t140: 0, co: 60, leg: 38 }, "Leon": { avg: 28, miss: 33, f9: 47.83, t100: 1, t140: 1 } },
       VF2: { "Ben": { avg: 26.37, miss: 22, f9: 48.67, t100: 0, t140: 0, co: 2, leg: 40 }, "Tommie": { avg: 26.11, miss: 32, f9: 53.17, t100: 1, t140: 0 } },
       VF3: { "Johannes": { avg: 35.08, miss: 14, f9: 45.17, t100: 0, t140: 0 }, "Andres": { avg: 40.08, miss: 10, f9: 44.83, t100: 0, t140: 0, co: 40, leg: 31 } },
       HF2: { "Andres": { avg: 39.1, miss: 0, f9: 28.17, t100: 1, t140: 0 }, "Kilian": { avg: 48.48, miss: 15, f9: 74.67, t100: 2, t140: 0, co: 40, leg: 27, n180: 1 } },
+      V1: { "Leon": { avg: 43.57, miss: 10, f9: 53.17, t100: 1, t140: 0, co: 32, leg: 30 }, "Tommie": { avg: 30.86, miss: 6, f9: 37, t100: 0, t140: 0 } },
     },
     verlauf: {
       VF1: [["Philipp", 69, 12], ["Philipp", 38, 60]],
       VF2: [["Ben", 74, 2], ["Ben", 40, 2]],
       VF3: [["Andres", 44, 2], ["Andres", 31, 40]],
       HF2: [["Kilian", 35, 4], ["Kilian", 27, 40]],
+      V1: [["Leon", 30, 32], ["Leon", 39, 2]],
     },
   },
 ];
