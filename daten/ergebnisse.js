@@ -63,7 +63,7 @@ const LIGA = {
   // Dieser Spieltag wird beim Öffnen der Seite angezeigt (weglassen = neuester)
   aktuell: 7,
   // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
-  stand: "2026-12-07T18:16:21.046Z",
+  stand: "2026-12-07T18:26:52.401Z",
 };
 
 const SPIELTAGE = [
@@ -395,7 +395,7 @@ const SPIELTAGE = [
   {
     nr: 7,
     datum: "07.12.2026",
-    spieler: [null, "Kilian", "Johannes", "Andres", "Philipp", "Leon", "Ben", "Tommy"],
+    spieler: [null, "Kilian", "Johannes", "Andres", "Philipp", "Leon", "Ben", "Tommie"],
     sieger: {
       VF2: "Andres",
     },
