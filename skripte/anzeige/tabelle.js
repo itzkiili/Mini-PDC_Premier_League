@@ -83,7 +83,10 @@ export function renderStandings(standings, prevRank) {
       numCell("num opt", doubles, pct(r.coHit, doubles)),
       numCell("num opt", r.bonus, "+" + r.bonus),
       hasTipp ? numCell("num opt", r.tipp, (r.tipp > 0 ? "+" : "") + r.tipp) : null,
-      el("td", { class: "num pts", text: String(r.points) }),
+      el("td", { class: "num pts" + (r.struck && r.struck.length ? " has-struck" : ""), text: String(r.points),
+        title: r.struck && r.struck.length ? "Gestrichen: " + r.struck.map(function (x) {
+          return "Spieltag " + x.nr + " (" + (x.absent ? "nicht dabei" : x.points + " P.") + ")";
+        }).join(", ") + " · ohne Streichen " + r.rawPoints + " P." : null }),
     ]));
   });
   box.appendChild(el("table", null, [thead, tbody]));

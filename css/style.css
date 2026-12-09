@@ -940,3 +940,9 @@ dialog { overscroll-behavior: contain; }
   .lt.with-sets .lt-title b { font-size: 1em; }
   .lt.with-sets .lt-col { font-size: 0.7em; letter-spacing: 0.04em; }
 }
+
+/* ---------- Streichergebnisse ---------- */
+.spark .dot.struck { fill: var(--surface); stroke: var(--muted); stroke-dasharray: 2 2; }
+td.pts.has-struck { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+.struck-note { margin-top: 4px; }
+.streich-edit .st-in { width: 3em; margin-left: 4px; }

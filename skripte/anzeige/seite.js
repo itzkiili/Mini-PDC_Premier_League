@@ -4,9 +4,9 @@
 //  einzelnen Bereiche auf. Jeder Bereich hat seine eigene Funktion.
 // =====================================================================
 import { el } from "../kern/dom.js";
-import { state, gh, punkte, setRenderer } from "../kern/zustand.js";
+import { state, gh, punkte, setRenderer, changed, viewingArchive } from "../kern/zustand.js";
 import { resolveDay } from "../auswertung/spieltag.js";
-import { computeStandings } from "../auswertung/tabelle.js";
+import { computeStandings, streichAnzahl } from "../auswertung/tabelle.js";
 import { computeElo, eloStartFor } from "../auswertung/elo.js";
 import { seasonModus, modusText, bestOf, legsToWin } from "../auswertung/modus.js";
 import { startDayIdx, setDayHash, dayNr, isPinnedDay } from "./navigation.js";
@@ -49,6 +49,7 @@ function renderPage() {
   renderHeader(resolved, standings.rows);
   renderPointsGrid();
   renderFormat();
+  renderStreichRule();
   renderWarnings(warnings);
   renderEditBar();
   renderFooter();
@@ -142,6 +143,33 @@ function renderFormat() {
   const m = seasonModus(state.liga);
   box.textContent = modusText(m) + ", großes Finale " + bestOf(legsToWin(m, "Finale")) +
     ". An Spezial-Spieltagen kann der Modus abweichen (steht dann beim Spieltag).";
+}
+
+// Streichergebnisse im Abschnitt „Modus & Punkte“; im Bearbeiten-Modus einstellbar
+function renderStreichRule() {
+  const box = document.getElementById("streich-regel");
+  if (!box) return;
+  const n = streichAnzahl(state.liga);
+  box.innerHTML = "";
+  box.hidden = !n && !state.editing;
+  if (box.hidden) return;
+  box.appendChild(el("b", { text: "Streichergebnis: " }));
+  box.appendChild(document.createTextNode(n
+    ? (n === 1 ? "Der schlechteste Spieltag" : "Die " + n + " schlechtesten Spieltage") + " jedes Spielers " + (n === 1 ? "zählt" : "zählen") +
+      " nicht – ein Fehltermin gilt als 0 Punkte und wird damit zuerst gestrichen. Bonus- und Tipp-Punkte bleiben immer."
+    : "keins. "));
+  if (state.editing && !viewingArchive()) {
+    box.appendChild(el("label", { class: "streich-edit" }, [
+      document.createTextNode(" Anzahl: "),
+      el("input", { type: "text", inputmode: "numeric", class: "st-in", value: String(n), "aria-label": "Anzahl Streichergebnisse",
+        onchange: function (e) {
+          const v = parseInt(e.target.value, 10);
+          if (!(v >= 0 && v <= 10)) { e.target.value = String(n); return; }
+          if (v) state.liga.streichen = v; else delete state.liga.streichen;
+          changed();
+        } }),
+    ]));
+  }
 }
 
 // Hinweise auf Fehler in den Daten
