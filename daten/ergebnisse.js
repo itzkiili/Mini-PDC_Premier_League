@@ -17,6 +17,8 @@
 //        aus: "double", "master" (Doppel oder Triple) oder "single"
 //        legs: Gewinnlegs (2 = Best of 3)   legsFinale: Gewinnlegs im Finale
 //        legsPlus: zusätzliche Gewinnlegs an einem Spieltag (170er-Legs: 1)
+//        sets: Gewinnsets (0 = ohne Sets)   setsFinale: Gewinnsets im Finale
+//        legsSet: Gewinnlegs je Set (nur mit Sets)
 //
 //  Aufbau eines Spieltags:
 //  - spieler: bis zu 8 Namen in der Reihenfolge A bis H, freie Plätze = null
@@ -45,6 +47,13 @@
 //        [Sieger, Darts, Checkout], z. B. VF1: [["Anna", 15, 40], ["Ben", 18, 32]]
 //  - stechen: nur bei Gleichstand in einer Dreiergruppe, Reihenfolge ab Platz 1
 //
+//  Finals am Saisonende (finals: true, entsteht über „Saison beenden“):
+//  wie ein Spieltag mit 8 Spielern, Paarungen aus der Abschlusstabelle
+//  (A–H = Platz 1, 8, 4, 5, 2, 7, 3, 6), meist mit Sets. Zählen für Elo und
+//  Spielerstatistik, aber nicht für die Tabelle. Mit Sets stehen in ergebnisse
+//  die Sets, im verlauf zusätzlich die Nummer des Sets [Sieger, Darts,
+//  Checkout, Set] und in statistik je Set Average (sa) und Missed Doubles (sm).
+//
 //  Namen immer genau gleich schreiben (z. B. immer "Max", nie "max").
 // =====================================================================
 
@@ -63,9 +72,9 @@ const LIGA = {
     { name: "Tippspiel Grand Slam", datum: "16.11.2026", tipps: { "Philipp": 16, "Kilian": 8, "Johannes": 14, "Leon": 14, "Ben": 12, "Andres": 12, "Tom": 12 }, punkte: 5 },
   ],
   // Dieser Spieltag wird beim Öffnen der Seite angezeigt (weglassen = neuester)
-  aktuell: 7,
+  aktuell: 8,
   // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
-  stand: "2026-12-07T20:59:56.448Z",
+  stand: "2026-12-09T23:21:52.336Z",
 };
 
 const SPIELTAGE = [
@@ -454,5 +463,13 @@ const SPIELTAGE = [
       V2: [["Johannes", 34, 6], ["Johannes", 28, 32]],
       V3: [["Leon", 34, 2], ["Johannes", 38, 2], ["Johannes", 27, 55]],
     },
+  },
+  {
+    nr: 8,
+    finals: true,   // Finals am Saisonende (zählen nicht für die Tabelle)
+    datum: "10.12.2026",
+    modus: { sets: 2, setsFinale: 3, legsSet: 2 },
+    spieler: ["Kilian", "Jonas", "Leon", "Ben", "Andres", "Tom", "Johannes", "Philipp"],
+    sieger: {},
   },
 ];
