@@ -6,6 +6,7 @@ import { store, load } from "../kern/hilfen.js";
 import { state, gh, render } from "../kern/zustand.js";
 import { saveToGitHub, downloadFile } from "./speichern.js";
 import { openSeasonEnd } from "./saisonwechsel.js";
+import { openEndSeason, canEndSeason } from "./saisonende.js";
 import { openRecorder } from "../zaehler/aufnahme.js";
 import { openTippspiele } from "./tippspiele.js";
 
@@ -31,8 +32,11 @@ export function renderEditBar() {
     btns.push(el("button", { class: "btn primary", type: "button", text: state.saving ? "Speichert …" : "Speichern", disabled: state.saving || !state.dirty ? "disabled" : null, onclick: saveToGitHub }));
   }
   btns.push(el("button", { class: "btn" + (gh.connected ? "" : " primary"), type: "button", text: "Datei herunterladen", onclick: downloadFile }));
+  if (canEndSeason()) {
+    btns.push(el("button", { class: "btn", type: "button", text: "🏁 Saison beenden", title: "Tabelle einfrieren und die Finals anlegen", onclick: openEndSeason }));
+  }
   if (gh.connected) {
-    btns.push(el("button", { class: "btn", type: "button", text: "Saison abschließen", onclick: openSeasonEnd }));
+    btns.push(el("button", { class: "btn", type: "button", text: "Neue Saison starten", title: "Laufende Saison archivieren und eine neue beginnen", onclick: openSeasonEnd }));
   }
   btns.push(el("button", { class: "btn", type: "button", text: "🔮 Tippspiele", title: "Punkte aus Tippspielen eintragen", onclick: openTippspiele }));
   btns.push(el("button", { class: "btn", type: "button", text: "🎙 Caller", title: "Eigene Ansagen für den Live-Zähler aufnehmen", onclick: openRecorder }));

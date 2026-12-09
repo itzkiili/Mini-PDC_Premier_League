@@ -41,7 +41,8 @@ export function bustDoubles(m, s) {
   return doubleOptionsFor(s.rest[s.turn], null, true, m.format.aus);
 }
 
-// format: { start, ein, aus, legsToWin }; starter: 0 oder 1 (wer das erste Leg beginnt)
+// format: { start, ein, aus, legsToWin, setsToWin? }; starter: 0 oder 1 (wer das erste Leg beginnt)
+// Mit setsToWin wird in Sets gespielt: legsToWin gilt dann je Set.
 export function newMatch(players, starter, format) {
   return { v: 1, players: players.slice(0, 2), starter: starter, format: Object.assign({}, format), events: [] };
 }
@@ -54,8 +55,12 @@ export function isStandard(format) {
 function emptyStats() {
   return { points: 0, darts: 0, n180: 0, n171: 0, t100: 0, t140: 0, f9Points: 0, f9Darts: 0,
     hiCo: null, bestLeg: null, doubles: 0, checkouts: 0, visits: [],
-    inTry: 0, inHit: 0 };   // Double In: Darts aufs Doppel, reingekommen
+    inTry: 0, inHit: 0,   // Double In: Darts aufs Doppel, reingekommen
+    sets: [] };           // je Set: { points, darts, doubles, checkouts }
 }
+
+// Mit Sets? (setsToWin >= 1)
+export function hasSets(format) { return !!(format && format.setsToWin >= 1); }
 
 // Aufnahmen zählen: 100+ = 100–139, 140+ = 140–170, 171–179 zählen in der Statistik
 // zu den 180ern (eigene Zahl n171, damit es Bonuspunkte nur für echte 180 gibt)
@@ -77,16 +82,23 @@ export function waitingForIn(m, s) {
 // ---------------------------------------------------------------------
 export function replay(m) {
   const f = m.format;
+  const sets = hasSets(f);
   const s = {
     legs: [0, 0], leg: 0, legStarter: m.starter, turn: m.starter,
     rest: [f.start, f.start], legDarts: [0, 0],
     stats: [emptyStats(), emptyStats()],
     done: false, winner: null, lastLeg: null,
-    legList: [],   // gespielte Legs: { winner, starter, darts, checkout }
+    legList: [],   // gespielte Legs: { winner, starter, darts, checkout, set? }
+    // Sets: legs = Legs im laufenden Set, set = Nummer des Sets (ab 0)
+    sets: [0, 0], set: 0, legInSet: 0, setList: [], lastSet: null,
   };
   m.events.forEach(function (e) {
     const p = s.turn;
     const st = s.stats[p];
+    // Werte je Set (für den Spielbericht)
+    const ss = sets ? (st.sets[s.set] || (st.sets[s.set] = { points: 0, darts: 0, doubles: 0, checkouts: 0 })) : null;
+    if (sets && !s.stats[1 - p].sets[s.set]) s.stats[1 - p].sets[s.set] = { points: 0, darts: 0, doubles: 0, checkouts: 0 };
+    if (ss) { ss.darts += e.darts; ss.doubles += e.doubles || 0; if (!e.bust) ss.points += e.score; }
     // First 9: Punkte und Darts der ersten neun Darts jedes Legs
     const before = s.legDarts[p];
     if (before < 9) {
@@ -114,14 +126,33 @@ export function replay(m) {
     if (!e.bust && s.rest[p] === 0) {
       // Leg gewonnen
       st.checkouts++;
+      if (ss) ss.checkouts++;
       if (st.hiCo === null || e.score > st.hiCo) st.hiCo = e.score;
       if (st.bestLeg === null || s.legDarts[p] < st.bestLeg) st.bestLeg = s.legDarts[p];
       s.legs[p]++;
       s.lastLeg = { winner: p, starter: s.legStarter, darts: s.legDarts[p], checkout: e.score };
+      if (sets) s.lastLeg.set = s.set + 1;
       s.legList.push(s.lastLeg);
-      if (s.legs[p] >= f.legsToWin) { s.done = true; s.winner = p; return; }
       s.leg++;
-      s.legStarter = s.leg % 2 === 0 ? m.starter : 1 - m.starter;   // Anwurf wechselt jedes Leg
+      if (sets) {
+        s.legInSet++;
+        if (s.legs[p] >= f.legsToWin) {
+          // Set gewonnen
+          s.sets[p]++;
+          s.lastSet = { winner: p, legs: s.legs.slice(), nr: s.set + 1 };
+          s.setList.push(s.lastSet);
+          if (s.sets[p] >= f.setsToWin) { s.done = true; s.winner = p; return; }
+          s.set++;
+          s.legs = [0, 0];
+          s.legInSet = 0;
+        }
+        // Anwurf: wechselt jedes Set, innerhalb des Sets jedes Leg
+        const setStarter = s.set % 2 === 0 ? m.starter : 1 - m.starter;
+        s.legStarter = s.legInSet % 2 === 0 ? setStarter : 1 - setStarter;
+      } else {
+        if (s.legs[p] >= f.legsToWin) { s.done = true; s.winner = p; return; }
+        s.legStarter = s.leg % 2 === 0 ? m.starter : 1 - m.starter;   // Anwurf wechselt jedes Leg
+      }
       s.turn = s.legStarter;
       s.rest = [f.start, f.start];
       s.legDarts = [0, 0];
@@ -202,6 +233,10 @@ export function summary(m) {
       // Double In: Darts aufs Doppel, Treffer
       inTry: st.inTry,
       inHit: st.inHit,
+      // Sets: gewonnene Sets, Average und Missed Doubles je Set
+      sets: s.sets[i],
+      setAvg: st.sets.map(function (x) { return x && x.darts ? x.points / x.darts * 3 : null; }),
+      setMiss: st.sets.map(function (x) { return x ? Math.max(0, x.doubles - x.checkouts) : null; }),
     };
   });
 }

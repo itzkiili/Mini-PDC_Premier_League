@@ -39,7 +39,7 @@ function renderPage() {
   state.rows = standings.rows;
   const played = playedDays(resolved);
   renderStandings(standings, previousRanks(resolved, played));
-  renderSeasonFinal(standings.rows, played.length);
+  renderSeasonFinal(standings.rows, played.length, resolved.some(function (d) { return d.finals; }));
   renderTippspiele();
   renderNameList(standings.rows);
   renderLiveBar();
@@ -74,11 +74,12 @@ function renderDayTabs(resolved) {
   resolved.forEach(function (d, i) {
     tabs.appendChild(el("button", {
       type: "button", "aria-pressed": i === state.currentIdx ? "true" : "false",
-      text: "Spieltag " + dayNr(d, i) + (state.editing && isPinnedDay(d.nr) ? " ★" : ""),
+      class: d.finals ? "tab-finals" : null,
+      text: (d.finals ? "🏆 Finals" : "Spieltag " + dayNr(d, i)) + (state.editing && isPinnedDay(d.nr) ? " ★" : ""),
       onclick: function () { state.currentIdx = i; renderPage(); setDayHash(dayNr(d, i)); },
     }));
   });
-  if (state.editing) {
+  if (state.editing && !resolved.some(function (d) { return d.finals; })) {
     tabs.appendChild(el("button", { type: "button", text: "+ Neuer Spieltag", onclick: addDay }));
   }
 }
@@ -98,10 +99,12 @@ function renderHeader(resolved, rows) {
   const name = state.liga.name || "Liga";
   document.getElementById("liga-name").textContent = name;
   document.title = name + " – Tabelle & Spieltage";
-  const played = resolved.filter(function (d) { return d.complete; }).length;
+  const played = resolved.filter(function (d) { return d.complete && !d.finals; }).length;
+  const fin = resolved.filter(function (d) { return d.finals; })[0];
   const stand = standText(state.liga.stand);
   document.getElementById("liga-sub").textContent =
     played + (played === 1 ? " Spieltag" : " Spieltage") + " abgeschlossen · " + rows.length + " Spieler" +
+    (fin ? (fin.complete ? " · Finals gespielt" : " · Finals laufen") : "") +
     (stand ? " · Stand: " + stand : "");
 }
 

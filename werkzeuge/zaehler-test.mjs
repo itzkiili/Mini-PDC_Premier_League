@@ -178,7 +178,7 @@ eq("Zahlen in Worten", [0, 7, 19, 26, 40, 41, 100, 101, 140, 171].map(numberWord
   eq("Zahlen: alle möglichen Aufnahmen 1–180", ids.filter(function (i) { return /^n\d+$/.test(i); }).length, 171);
   eq("Unmögliche fehlen", [ids.indexOf("n179"), ids.indexOf("n163")], [-1, -1]);
   eq("Namen", [ids.indexOf("name_kilian") >= 0, ids.indexOf("name_joerg-mueller") >= 0, slug("Jörg Müller")], [true, true, "joerg-mueller"]);
-  eq("Größe", cat.length, 14 + 2 + 171);
+  eq("Größe", cat.length, 14 + 7 + 2 + 171);
   eq("180 zuerst bei den Zahlen", cat.filter(function (c) { return c.group === "Zahlen"; })[0].id, "n180");
   // Jede Ansage eines ganzen Spiels besteht nur aus Clips des Katalogs
   const all = clipCatalog(m.players).map(function (c) { return c.id; });
@@ -306,6 +306,68 @@ eq("Spezial: High Finish und kürzestes Leg (nur Bonus)", day.bonus, { Anna: { c
   eq("Stand älter", standText(new Date(2026, 10, 28, 21, 5).toISOString(), now), "28.11. 21:05");
   eq("Stand letztes Jahr", standText(new Date(2025, 11, 30, 20, 0).toISOString(), now), "30.12.2025 20:00");
   eq("Ohne Stand", [standText(null, now), standText("kaputt", now)], ["", ""]);
+}
+
+// ---------- Sets (Finals) ----------
+{
+  const F = { start: 101, ein: "single", aus: "double", legsToWin: 2, setsToWin: 2 };
+  const m = newMatch(["Anna", "Ben"], 0, F);
+  const winLeg = function (p) {
+    if (replay(m).turn !== p) addVisit(m, 0, false, 3, 0);
+    addVisit(m, 61, false, 3, 0);
+    addVisit(m, 0, false, 3, 0);
+    addVisit(m, 40, false, 1, 1);
+  };
+  const starters = [];
+  const plan = [0, 1, 0, 1, 1, 0, 0];   // Set 1: 2:1 Anna, Set 2: 0:2, Set 3: 2:0
+  plan.forEach(function (p, k) {
+    const before = replay(m);
+    starters.push(before.legStarter);
+    winLeg(p);
+    if (k === 2) {
+      const calls = callsAfterVisit(m, replay(Object.assign({}, m, { events: m.events.slice(0, -1) })), replay(m), "en");
+      eq("Sets: Ansage nach Set 1", calls[0].text, "Game shot, and the first set, Anna!");
+    }
+    if (k === 3) {
+      const calls = callsAfterVisit(m, replay(Object.assign({}, m, { events: m.events.slice(0, -1) })), replay(m), "en");
+      eq("Sets: erstes Leg im Set 2", calls[0].text, "Game shot, and the first leg, Ben!");
+    }
+  });
+  const s = replay(m);
+  eq("Sets: Ergebnis", [s.done, s.winner, s.sets], [true, 0, [2, 1]]);
+  eq("Sets: Legs je Set", s.setList.map(function (x) { return x.legs; }), [[2, 1], [0, 2], [2, 0]]);
+  eq("Sets: Anwurf wechselt je Leg und je Set", starters, [0, 1, 0, 1, 0, 0, 1]);
+  eq("Sets: Set-Nummer im Legverlauf", s.legList.map(function (l) { return l.set; }), [1, 1, 1, 2, 2, 3, 3]);
+  const sum = summary(m);
+  eq("Sets: Summary", [sum[0].sets, sum[1].sets, sum[0].setAvg.length, sum[0].setMiss], [2, 1, 3, [0, 0, 0]]);
+  eq("Sets: Average je Set", sum[0].setAvg.map(function (v) { return Math.round(v); }), [55, 0, 76]);
+  // Ohne Sets: Legverlauf wie bisher ohne Set-Nummer
+  const m2 = newMatch(["Anna", "Ben"], 0, { start: 101, ein: "single", aus: "double", legsToWin: 1 });
+  addVisit(m2, 61, false, 3, 0); addVisit(m2, 0, false, 3, 0); addVisit(m2, 40, false, 1, 1);
+  eq("Ohne Sets: kein set im Leg", "set" in replay(m2).legList[0], false);
+
+  // Übernehmen in die Finals
+  const day = { nr: 8, finals: true, modus: { sets: 2, setsFinale: 3, legsSet: 2 },
+    spieler: ["Anna", "Ben", "Carl", "Dora", "Emil", "Fritz", "Gabi", "Hans"], sieger: {} };
+  eq("Finals: übernehmen", applyToDay(day, "VF1", m), null);
+  eq("Finals: Sets als Ergebnis", day.ergebnisse.VF1, { Anna: 2, Ben: 1 });
+  eq("Finals: Verlauf mit Set", day.verlauf.VF1[3], ["Ben", 4, 40, 2]);
+  eq("Finals: Average je Set", day.statistik.VF1.Anna.sa.length, 3);
+  const r = resolveDay(day, []);
+  const mt = r.matches.VF1;
+  eq("Finals: Auswertung", [r.finals, mt.isSets, mt.score, mt.legScore, mt.saetze.length, mt.winner], [true, true, { a: 2, b: 1 }, { a: 4, b: 3 }, 3, "Anna"]);
+  eq("Finals: keine Tabellenpunkte", computeStandings([r]).rows.length, 0);
+  // Speichern und wieder laden
+  const back = parseDataFile(serialize({ name: "T" }, [day])).tage[0];
+  eq("Finals: Datei", [back.finals, back.modus, back.verlauf.VF1[3], back.statistik.VF1.Anna.sa.length],
+    [true, { sets: 2, setsFinale: 3, legsSet: 2 }, ["Ben", 4, 40, 2], 3]);
+  // Modus: Sets für Finale länger
+  const mod = await import("../skripte/auswertung/modus.js");
+  const dm = mod.dayModus(day, {});
+  eq("Finals: Format VF/Finale", [mod.matchFormat(day, {}, "VF1"), mod.matchFormat(day, {}, "Finale").setsToWin],
+    [{ start: 501, ein: "single", aus: "double", legsToWin: 2, setsToWin: 2 }, 3]);
+  eq("Finals: Text", mod.lengthText(dm, "Finale"), "Best of 5 Sets (je Best of 3 Legs)");
+  eq("Ohne Sets: Format unverändert", mod.matchFormat({}, {}, "VF1"), { start: 501, ein: "single", aus: "double", legsToWin: 2 });
 }
 
 // ---------- Saisonrückblick (mit den echten Daten) ----------

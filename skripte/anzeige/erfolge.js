@@ -11,7 +11,7 @@ import { nameBtn } from "./spielerkarte.js";
 let achDayOpen = null;   // Spieltag, dessen Erfolgsmeldungen aufgeklappt sind
 
 function achWhen(g) {
-  const what = g.tipp ? g.tipp : "Spieltag " + g.nr;   // Tippspiel statt Spieltag
+  const what = g.tipp ? g.tipp : g.finals ? "Finals" : "Spieltag " + g.nr;   // Tippspiel statt Spieltag
   return (g.current ? "" : shortSeason(g.season) + " · ") + what + (g.datum ? " · " + g.datum : "");
 }
 

@@ -7,7 +7,7 @@
 // =====================================================================
 import { ELO_START, LABELS, PLAY_ORDER } from "../kern/konstanten.js";
 import { el } from "../kern/dom.js";
-import { state, viewingArchive } from "../kern/zustand.js";
+import { state, viewingArchive, dayName } from "../kern/zustand.js";
 import { duelChance } from "../auswertung/elo.js";
 import { headToHeadAll } from "../auswertung/statistik.js";
 import { dayIdxByNr } from "./navigation.js";
@@ -81,7 +81,7 @@ export function renderNextMatch() {
     onclick: function () { openCompare(a, b); } }, [
     el("div", { class: "nm-head" }, [
       el("span", { class: "nm-label" + (lg ? " live" : ""), text: lg ? (lg.done ? "Gerade beendet" : "● LIVE") : live ? "Läuft gerade" : "Nächstes Spiel" }),
-      el("span", { class: "nm-where", text: "Spieltag " + next.day.nr + " · " + LABELS[next.match.id] }),
+      el("span", { class: "nm-where", text: dayName(next.day.nr) + " · " + LABELS[next.match.id] }),
     ]),
     el("div", { class: "nm-row" }, [
       side(a, "a"),

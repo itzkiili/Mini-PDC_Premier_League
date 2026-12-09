@@ -3,7 +3,7 @@
 //  Reihenfolge: 1. Link mit #spieltag-3  2. festgelegter aktueller Spieltag
 //  (LIGA.aktuell)  3. neuester Spieltag
 // =====================================================================
-import { state } from "../kern/zustand.js";
+import { state, dayName } from "../kern/zustand.js";
 
 export function dayNr(d, idx) { return d.nr != null ? d.nr : idx + 1; }
 
@@ -13,8 +13,18 @@ export function dayIdxByNr(nr) {
 }
 
 export function hashDayNr() {
+  if (/^#finals$/i.test(location.hash)) {
+    const f = state.days.filter(function (d) { return d.finals; })[0];
+    return f ? Number(f.nr) : null;
+  }
   const m = /^#spieltag-(\d+)$/i.exec(location.hash);
   return m ? Number(m[1]) : null;
+}
+
+// Anker eines Spieltags: „spieltag-3“ oder „finals“
+function dayAnchor(nr) {
+  const d = state.days[dayIdxByNr(nr)];
+  return d && d.finals ? "finals" : "spieltag-" + nr;
 }
 
 export function startDayIdx() {
@@ -29,17 +39,17 @@ export function isPinnedDay(nr) {
 }
 
 export function setDayHash(nr) {
-  try { history.replaceState(null, "", "#spieltag-" + nr); } catch (e) { /* egal */ }
+  try { history.replaceState(null, "", "#" + dayAnchor(nr)); } catch (e) { /* egal */ }
 }
 
 function dayLink(nr) {
-  return location.origin + location.pathname + location.search + "#spieltag-" + nr;
+  return location.origin + location.pathname + location.search + "#" + dayAnchor(nr);
 }
 
 export function shareDayLink(nr, btn) {
   const url = dayLink(nr);
   if (navigator.share) {
-    navigator.share({ title: (state.liga.name || "Liga") + " – Spieltag " + nr, url: url }).catch(function () {});
+    navigator.share({ title: (state.liga.name || "Liga") + " – " + dayName(nr), url: url }).catch(function () {});
     return;
   }
   const done = function () {

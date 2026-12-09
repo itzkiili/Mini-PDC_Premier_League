@@ -37,6 +37,7 @@ export function recapFor(name) {
   // Platzierungen der Spieltage
   let wins = 0, podium = 0, bestDay = null;
   state.resolved.forEach(function (d, idx) {
+    if (d.finals) return;
     const pl = d.places.filter(function (p) { return p.name === name; })[0];
     if (!pl) return;
     if (pl.place === 1) wins++;

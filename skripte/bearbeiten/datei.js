@@ -30,6 +30,8 @@ const HEADER = [
   "//        aus: \"double\", \"master\" (Doppel oder Triple) oder \"single\"",
   "//        legs: Gewinnlegs (2 = Best of 3)   legsFinale: Gewinnlegs im Finale",
   "//        legsPlus: zusätzliche Gewinnlegs an einem Spieltag (170er-Legs: 1)",
+  "//        sets: Gewinnsets (0 = ohne Sets)   setsFinale: Gewinnsets im Finale",
+  "//        legsSet: Gewinnlegs je Set (nur mit Sets)",
   "//",
   "//  Aufbau eines Spieltags:",
   "//  - spieler: bis zu 8 Namen in der Reihenfolge A bis H, freie Plätze = null",
@@ -57,6 +59,13 @@ const HEADER = [
   "//  - verlauf: optional je Spiel die Legs der Reihe nach (vom Live-Zähler):",
   "//        [Sieger, Darts, Checkout], z. B. VF1: [[\"Anna\", 15, 40], [\"Ben\", 18, 32]]",
   "//  - stechen: nur bei Gleichstand in einer Dreiergruppe, Reihenfolge ab Platz 1",
+  "//",
+  "//  Finals am Saisonende (finals: true, entsteht über „Saison beenden“):",
+  "//  wie ein Spieltag mit 8 Spielern, Paarungen aus der Abschlusstabelle",
+  "//  (A–H = Platz 1, 8, 4, 5, 2, 7, 3, 6), meist mit Sets. Zählen für Elo und",
+  "//  Spielerstatistik, aber nicht für die Tabelle. Mit Sets stehen in ergebnisse",
+  "//  die Sets, im verlauf zusätzlich die Nummer des Sets [Sieger, Darts,",
+  "//  Checkout, Set] und in statistik je Set Average (sa) und Missed Doubles (sm).",
   "//",
   "//  Namen immer genau gleich schreiben (z. B. immer \"Max\", nie \"max\").",
   "// =====================================================================",
@@ -143,6 +152,7 @@ function dayLines(day) {
   while (players.length && players[players.length - 1] === null) players.pop();
   out.push("  {");
   out.push("    nr: " + (Number(day.nr) || 0) + ",");
+  if (day.finals) out.push("    finals: true,   // Finals am Saisonende (zählen nicht für die Tabelle)");
   out.push("    datum: " + JSON.stringify(day.datum || "") + ",");
   const modus = modusValue(day.modus);
   if (modus) out.push("    modus: " + modus + ",");
@@ -188,6 +198,10 @@ function dayLines(day) {
       ["avg", "miss", "f9", "t100", "t140", "co", "leg", "n180", "n171", "inTry", "inHit"].forEach(function (k) {
         if (toNum(ps[k]) !== null) f.push(k + ": " + toNum(ps[k]));
       });
+      // je Set (Finals): Average (sa) und Missed Doubles (sm)
+      ["sa", "sm"].forEach(function (k) {
+        if (Array.isArray(ps[k]) && ps[k].length) f.push(k + ": [" + ps[k].map(function (v) { return toNum(v) !== null ? toNum(v) : "null"; }).join(", ") + "]");
+      });
       return f.length ? q(n) + ": { " + f.join(", ") + " }" : null;
     }).filter(Boolean);
     return parts.length ? k + ": { " + parts.join(", ") + " }," : null;
@@ -197,7 +211,8 @@ function dayLines(day) {
   const vlAll = day.verlauf || {};
   block(out, "verlauf", KEY_ORDER.filter(function (k) { return Array.isArray(vlAll[k]) && vlAll[k].length; }).map(function (k) {
     return k + ": [" + vlAll[k].map(function (x) {
-      return "[" + q(x[0]) + ", " + (toNum(x[1]) !== null ? toNum(x[1]) : "null") + ", " + (toNum(x[2]) !== null ? toNum(x[2]) : "null") + "]";
+      return "[" + q(x[0]) + ", " + (toNum(x[1]) !== null ? toNum(x[1]) : "null") + ", " + (toNum(x[2]) !== null ? toNum(x[2]) : "null") +
+        (toNum(x[3]) !== null ? ", " + toNum(x[3]) : "") + "]";
     }).join(", ") + "],";
   }));
 

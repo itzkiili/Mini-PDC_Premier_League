@@ -13,10 +13,11 @@ import { openCompare } from "./vergleich.js";
 import { openMatchReport } from "./spielbericht.js";
 import { liveFor, openLive } from "../live/anzeige.js";
 import { achievementsOfDay } from "./erfolge.js";
-import { cleanModus, dayModus, vorlageOf, modusText } from "../auswertung/modus.js";
+import { cleanModus, dayModus, vorlageOf, modusText, lengthText } from "../auswertung/modus.js";
+import { SETZUNG } from "../bearbeiten/saisonende.js";
 import {
   dateInput, pinDayButton, modusEditor, deleteDayButton, playerEditor, bonusEditor,
-  scoreInput, pickWinner, statsPanel, groupStechenEl,
+  scoreInput, pickWinner, statsPanel, groupStechenEl, finalsModusEditor,
 } from "../bearbeiten/eingabe.js";
 
 export function dayView(day, d) {
@@ -31,10 +32,10 @@ export function dayView(day, d) {
       onclick: function () { shareDayLink(nr, shareBtn); } });
   }
   wrap.appendChild(el("div", { class: "day-head" }, [
-    el("h3", { text: "Spieltag " + nr + (!editing && d.datum ? " · " + d.datum : "") }),
+    el("h3", { text: (d.finals ? "🏆 Finals" : "Spieltag " + nr) + (!editing && d.datum ? " · " + d.datum : "") }),
     editing ? dateInput(day) : null,
     el("span", { class: "badge" + (d.complete ? " done" : ""), text: d.complete ? "abgeschlossen" : "läuft" }),
-    d.count ? el("span", { class: "badge", text: d.count + " Spieler · " + ablaufText(d) }) : null,
+    d.count && !d.finals ? el("span", { class: "badge", text: d.count + " Spieler · " + ablaufText(d) }) : null,
     modusBadge(day),
     editing ? pinDayButton(day) : shareBtn,
     editing ? deleteDayButton(day) : null,
@@ -43,8 +44,11 @@ export function dayView(day, d) {
     const newAch = achievementsOfDay(d);
     if (newAch) wrap.appendChild(newAch);
   }
+  if (d.finals && !editing) wrap.appendChild(el("p", { class: "note finals-note", text:
+    "Die Finals am Saisonende: Paarungen aus der Abschlusstabelle, gespielt wird " + finalsFormat(day) +
+    ". Sie zählen für Elo und Spielerstatistik, die Tabelle bleibt eingefroren." }));
   if (editing) wrap.appendChild(playerEditor(day));
-  if (editing) wrap.appendChild(modusEditor(day));
+  if (editing) wrap.appendChild(d.finals ? finalsModusEditor(day) : modusEditor(day));
 
   // ---------- Platzierung und Turnierbaum ----------
   const treeBox = el("div", null, [el("h3", { text: "Turnierbaum" }), el("div", { class: "card" }, treeOf(day, d))]);
@@ -57,9 +61,15 @@ export function dayView(day, d) {
   return wrap;
 }
 
+// „Best of 3 Sets (je Best of 3 Legs), Finale Best of 5 Sets (…)“
+function finalsFormat(day) {
+  const m = dayModus(day, state.liga);
+  return lengthText(m, "VF1") + ", Finale " + lengthText(m, "Finale");
+}
+
 // Abweichender Spielmodus, z. B. „170er-Legs · 170 Double Out · Best of 5“
 function modusBadge(day) {
-  if (!cleanModus(day.modus)) return null;
+  if (!cleanModus(day.modus) || day.finals) return null;
   const vorlage = vorlageOf(day.modus);
   const m = dayModus(day, state.liga);
   return el("span", { class: "badge modus", text: (vorlage ? vorlage.name : "Eigener Modus") + " · " + modusText(m),
@@ -71,9 +81,9 @@ function placesBox(d) {
   const placeRows = d.places.filter(function (p) { return p.name !== null; }).map(function (p) {
     const bonus = p.name ? d.bonus.pointsOf(p.name) : 0;
     return el("tr", null, [
-      el("td", { class: "rank", text: p.place + "." }),
+      el("td", { class: "rank", text: (d.finals && p.place === 1 && p.name ? "🏆 " : "") + p.place + "." }),
       p.name === undefined ? el("td", { class: "dash", text: "–" }) : el("td", null, [nameBtn(p.name)]),
-      el("td", { class: "num" + (p.name ? " pts" : " dash") }, p.name ? [
+      d.finals ? null : el("td", { class: "num" + (p.name ? " pts" : " dash") }, p.name ? [
         document.createTextNode((p.points + bonus) + " P."),
         bonus ? el("span", { class: "bonus-tag", text: "inkl. +" + bonus }) : null,
       ] : []),
@@ -140,10 +150,11 @@ function bonusLines(d) {
 }
 
 function bonusView(d) {
+  // Finals: Bestwerte ohne Punkte
   return el("div", { class: "bonus-box" }, [
-    el("h3", { text: "Bonuspunkte" }),
+    el("h3", { text: d.finals ? "Bestwerte" : "Bonuspunkte" }),
     el("div", { class: "card" }, [el("table", null, [el("tbody", null, bonusLines(d).map(function (l) {
-      return el("tr", null, [el("td", { class: "dash", text: l[0] }), el("td", { text: l[1] }), el("td", { class: "num pts", text: l[2] })]);
+      return el("tr", null, [el("td", { class: "dash", text: l[0] }), el("td", { text: l[1] }), d.finals ? null : el("td", { class: "num pts", text: l[2] })]);
     }))])]),
   ]);
 }
@@ -196,6 +207,9 @@ function slotEl(day, match, side, tagText) {
 function matchEl(day, match, isFinal) {
   const pl = match.places;
   function tagFor(side) {
+    // Finals: Setzung (Tabellenplatz) in den Viertelfinals
+    const vf = day.finals && /^VF[1-4]$/.test(match.id);
+    if (vf) return "#" + SETZUNG[(Number(match.id.slice(2)) - 1) * 2 + (side === "a" ? 0 : 1)];
     if (!pl || !match.winner) return null;
     const s = side === "a" ? match.a : match.b;
     if (!s.name) return null;
@@ -226,7 +240,7 @@ function matchEl(day, match, isFinal) {
   if (report) {
     Object.assign(attrs, clickable(function () {
       const mod = dayModus(day, state.liga);
-      openMatchReport({ mt: match, nr: day.nr, datum: day.datum, modus: mod,
+      openMatchReport({ mt: match, nr: day.nr, finals: !!day.finals, datum: day.datum, modus: mod,
         standard: mod.start === 501 && mod.ein === "single" && mod.aus === "double" });
     }));
     attrs.title = "Statistik zu diesem Spiel";

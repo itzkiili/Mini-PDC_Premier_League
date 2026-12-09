@@ -10,7 +10,7 @@
 // =====================================================================
 import { store, load } from "../kern/hilfen.js";
 import { minDarts } from "./checkout.js";
-import { numberWords, partsScore, partsRequire, partsThrowFirst, partsLeg, partsMatch } from "./clips.js";
+import { numberWords, partsScore, partsRequire, partsThrowFirst, partsLeg, partsMatch, partsSet } from "./clips.js";
 import { audioAvailable, anyClips, hasAllClips, playClips, stopClips, preloadClips, loadLocalClips, audioContext } from "./audio.js";
 
 export { numberWords };
@@ -87,8 +87,16 @@ export function callsAfterVisit(m, before, after, lang) {
     const name = m.players[leg.winner];
     if (after.done) {
       calls.push({ text: lang === "de" ? "Game shot, und das Match: " + name + "!" : "Game shot, and the match, " + name + "!", parts: partsMatch(name) });
+    } else if (after.setList && after.setList.length > before.setList.length) {
+      // Set gewonnen (Spiele mit Sets)
+      const nr = after.setList.length - 1;
+      const ord = lang === "de" ? (ORDINAL_DE[nr] || (nr + 1) + ".") : (ORDINAL_EN[nr] || "set " + (nr + 1));
+      calls.push({ text: lang === "de" ? "Game shot, und der " + ord + " Satz: " + name + "!" : "Game shot, and the " + ord + " set, " + name + "!",
+        parts: partsSet(nr + 1, name) });
+      calls.push(throwFirstCall(m.players[after.turn], lang, false));
     } else {
-      const nr = after.legList.length - 1;
+      // Mit Sets: Nummer des Legs im laufenden Set
+      const nr = leg.set ? after.legs[0] + after.legs[1] - 1 : after.legList.length - 1;
       const ord = lang === "de" ? (ORDINAL_DE[nr] || (nr + 1) + ".") : (ORDINAL_EN[nr] || "leg " + (nr + 1));
       calls.push({ text: lang === "de" ? "Game shot, und das " + ord + " Leg: " + name + "!" : "Game shot, and the " + ord + " leg, " + name + "!",
         parts: partsLeg(nr + 1, name) });

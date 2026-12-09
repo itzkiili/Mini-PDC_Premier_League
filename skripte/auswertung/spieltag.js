@@ -5,7 +5,7 @@
 // =====================================================================
 import { clean, toNum } from "../kern/hilfen.js";
 import { state, punkte, bonusCfg } from "../kern/zustand.js";
-import { dayModus } from "./modus.js";
+import { dayModus, setsToWin } from "./modus.js";
 
 function known(name) { return { pending: false, name: name }; }
 function waiting(from) { return { pending: true, from: from }; }
@@ -14,7 +14,9 @@ function waiting(from) { return { pending: true, from: from }; }
 //  Ergebnis von resolveDay:
 //    ablauf    Bauplan (siehe ABLAEUFE)
 //    matches   { VF1: { a, b, state, winner, loser, score, stats, verlauf?, places? }, … }
-//              verlauf: [{ winner, darts, checkout }] je Leg (vom Live-Zähler)
+//              verlauf: [{ winner, darts, checkout, set? }] je Leg (vom Live-Zähler)
+//              Mit Sets (Finals): isSets, score = Sets, legScore = Legs
+//              (aus dem Verlauf, sonst null), saetze = [{ a, b }] Legs je Set
 //              state: "offen", "gespielt", "wartet", "freilos" oder "leer"
 //              places: bei Platzierungsspielen [Platz Sieger, Platz Verlierer]
 //    vorrunde  die Viertelfinals
@@ -26,7 +28,8 @@ function waiting(from) { return { pending: true, from: from }; }
 //  Probleme werden als Text in `warnings` gesammelt.
 // ---------------------------------------------------------------------
 export function resolveDay(day, warnings) {
-  const label = "Spieltag " + (day.nr != null ? day.nr : "?");
+  const label = day.finals ? "Finals" : "Spieltag " + (day.nr != null ? day.nr : "?");
+  const mod = dayModus(day, state.liga);
   const raw = Array.isArray(day.spieler) ? day.spieler.slice(0, 8) : [];
   while (raw.length < 8) raw.push(null);
   const players = raw.map(clean);
@@ -93,9 +96,14 @@ export function resolveDay(day, warnings) {
         const okVl = Array.isArray(vl) && vl.every(function (x) {
           return Array.isArray(x) && (x[0] === a.name || x[0] === b.name);
         });
-        if (okVl) match.verlauf = vl.map(function (x) { return { winner: x[0], darts: toNum(x[1]), checkout: toNum(x[2]) }; });
+        if (okVl) match.verlauf = vl.map(function (x) {
+          const leg = { winner: x[0], darts: toNum(x[1]), checkout: toNum(x[2]) };
+          if (toNum(x[3]) !== null) leg.set = toNum(x[3]);
+          return leg;
+        });
         else invalidVerlauf.push(id);
       }
+      if (setsToWin(mod, id)) setInfo(match, a.name);
       if (sc) {
         match.score = sc;
         // Bei Gleichstand (z. B. während der Eingabe) bleibt der bisherige Sieger
@@ -121,16 +129,52 @@ export function resolveDay(day, warnings) {
 
   const count = players.filter(Boolean).length;
   // Normaler Ligamodus (501 Double Out)? Nur dann zählen Averages für die Saisonstatistik.
-  const mod = dayModus(day, state.liga);
   const ablauf = ablaufFor(count);
   const built = buildDay(ablauf, day, players, m, play, warnings, label, count === 5 || count === 6 ? "gruppe" : null);
+  const bonus = dayBonus(day, players);
+  if (day.finals) {
+    // Finals: keine Tabellenpunkte, weder für Plätze noch für Bonuswerte
+    built.places.forEach(function (p) { p.points = 0; });
+    Object.keys(bonus.per).forEach(function (n) { bonus.per[n].pts = 0; });
+    bonus.pointsOf = function () { return 0; };
+  }
   return Object.assign(built, {
-    count: count, nr: day.nr, datum: day.datum, players: players, matches: m, ablauf: ablauf, modus: mod,
+    count: count, nr: day.nr, finals: !!day.finals, datum: day.datum, players: players, matches: m, ablauf: ablauf, modus: mod,
     standard: mod.start === 501 && mod.ein === "single" && mod.aus === "double",
     invalid: invalid, invalidScore: invalidScore, invalidStats: invalidStats, invalidVerlauf: invalidVerlauf,
-    bonus: dayBonus(day, players),
+    bonus: bonus,
   });
 }
+
+// Spiel mit Sets: Legs gesamt und je Set aus dem Legverlauf
+function setInfo(match, an) {
+  match.isSets = true;
+  match.legScore = null;
+  match.saetze = null;
+  const vl = match.verlauf;
+  if (!vl || !vl.length) return;
+  const legs = { a: 0, b: 0 };
+  const saetze = [];
+  vl.forEach(function (leg) {
+    const side = leg.winner === an ? "a" : "b";
+    legs[side]++;
+    if (leg.set) {
+      const s = saetze[leg.set - 1] || (saetze[leg.set - 1] = { a: 0, b: 0 });
+      s[side]++;
+    }
+  });
+  match.legScore = legs;
+  if (saetze.length && saetze.every(Boolean)) match.saetze = saetze;
+}
+
+// Legs eines Spiels (bei Sets aus dem Verlauf, sonst das eingetragene Ergebnis)
+// { a, b } oder null
+export function legsOf(mt) {
+  return mt.isSets ? mt.legScore || null : mt.score || null;
+}
+
+// Ist ein ausgewerteter Spieltag die Finalrunde am Saisonende?
+export function isFinals(d) { return !!(d && d.finals); }
 
 // ---------------------------------------------------------------------
 //  Bauplan eines Spieltags je nach Spielerzahl:

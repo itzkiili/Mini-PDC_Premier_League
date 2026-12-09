@@ -7,14 +7,14 @@
 import { LABELS } from "../kern/konstanten.js";
 import { el, getDialog, openDialog } from "../kern/dom.js";
 import { store, load } from "../kern/hilfen.js";
-import { state, gh, render } from "../kern/zustand.js";
+import { state, gh, render, dayName } from "../kern/zustand.js";
 import { matchFormat, bestOf, AUS_NAMEN } from "../auswertung/modus.js";
 import { dayIdxByNr } from "../anzeige/navigation.js";
 import { profileAvatar } from "../anzeige/profil.js";
 import { openAdmin } from "../bearbeiten/anmeldung.js";
 import { saveToGitHub } from "../bearbeiten/speichern.js";
 import { minDarts, checkoutWeg } from "./checkout.js";
-import { newMatch, replay, checkVisit, checkoutDoubles, bustDoubles, addVisit, undo, summary, isStandard, waitingForIn } from "./spiel.js";
+import { newMatch, replay, checkVisit, checkoutDoubles, bustDoubles, addVisit, undo, summary, isStandard, waitingForIn, hasSets } from "./spiel.js";
 import { applyToDay, hasResult, resultText } from "./uebernehmen.js";
 import {
   callerSettings, saveCallerSettings, speechAvailable, callerAvailable, callsAtStart, callsAfterVisit, speak, silence, initCaller, warmUp,
@@ -38,16 +38,82 @@ function loadCur() {
   try { return JSON.parse(load(STORE_KEY) || "null"); } catch (e) { return null; }
 }
 
-function matchLabel(c) { return LABELS[c.id] + " · Spieltag " + c.nr; }
+function matchLabel(c) { return LABELS[c.id] + " · " + dayName(c.nr); }
 function fmtAvg(v) { return v === null ? "–" : v.toFixed(1).replace(".", ","); }
 function isFinish(rest, aus) { return rest <= 180 && minDarts(rest, aus) !== null; }
 
 function sameFormat(a, b) {
-  return a.start === b.start && a.ein === b.ein && a.aus === b.aus && a.legsToWin === b.legsToWin;
+  return a.start === b.start && a.ein === b.ein && a.aus === b.aus && a.legsToWin === b.legsToWin &&
+    (a.setsToWin || 0) === (b.setsToWin || 0);
 }
 
 export function formatText(f) {
-  return f.start + (f.ein === "double" ? " Double In" : "") + " " + AUS_NAMEN[f.aus] + " · " + bestOf(f.legsToWin);
+  const len = hasSets(f) ? bestOf(f.setsToWin) + " Sets (je " + bestOf(f.legsToWin) + " Legs)" : bestOf(f.legsToWin);
+  return f.start + (f.ein === "double" ? " Double In" : "") + " " + AUS_NAMEN[f.aus] + " · " + len;
+}
+
+// Spielstand kurz: Legs, mit Sets die Sets (z. B. für die Live-Leiste)
+export function scoreShort(m, s) {
+  return hasSets(m.format) ? s.sets[0] + ":" + s.sets[1] : s.legs[0] + ":" + s.legs[1];
+}
+
+// Hinweis nach einem Leg (oder Set): { title, text } oder null
+export function legBanner(m, s) {
+  if (s.done || !m.events.length || !s.lastLeg || s.rest[0] !== m.format.start || s.rest[1] !== m.format.start) return null;
+  const leg = s.lastLeg;
+  const info = leg.checkout + " Checkout · " + leg.darts + " Darts";
+  if (hasSets(m.format) && s.lastSet && s.lastSet.nr === leg.set) {
+    return { title: "Set " + s.lastSet.nr + " an " + m.players[s.lastSet.winner],
+      text: info + " · Set " + s.lastSet.legs[0] + ":" + s.lastSet.legs[1] + " · Sets " + s.sets[0] + ":" + s.sets[1] };
+  }
+  return { title: "Leg an " + m.players[leg.winner], text: info + " · " + s.legs[0] + ":" + s.legs[1] + (hasSets(m.format) ? " im Set " + (s.set + 1) : "") };
+}
+
+// Satzverlauf: je Set Legs, Average und Missed Doubles beider Spieler
+// names: [links, rechts]; sets: [{ a, b, avgA, avgB, missA, missB }] (Werte aus Sicht links/rechts)
+export function setTable(names, sets) {
+  const f = function (v) { return v === null || v === undefined ? "–" : Number(v).toFixed(1).replace(".", ","); };
+  const n = function (v) { return v === null || v === undefined ? "–" : String(v); };
+  return el("div", { class: "zl-sets" }, [
+    el("div", { class: "zl-set head" }, [el("span", { text: "Set" }), el("b", { text: names[0] }), el("span"), el("b", { text: names[1] })]),
+  ].concat(sets.map(function (x, k) {
+    const winA = x.a > x.b, winB = x.b > x.a;
+    return el("div", { class: "zl-set" }, [
+      el("span", { class: "zl-set-nr", text: String(k + 1) }),
+      el("span", { class: "zl-set-side" + (winA ? " win" : "") }, [
+        el("b", { text: n(x.a) }), el("span", { text: "Ø " + f(x.avgA) + (x.missA !== null && x.missA !== undefined ? " · " + x.missA + " miss" : "") }),
+      ]),
+      el("span", { class: "sep", text: ":" }),
+      el("span", { class: "zl-set-side" + (winB ? " win" : "") }, [
+        el("b", { text: n(x.b) }), el("span", { text: "Ø " + f(x.avgB) + (x.missB !== null && x.missB !== undefined ? " · " + x.missB + " miss" : "") }),
+      ]),
+    ]);
+  })));
+}
+
+// Legs der Reihe nach, mit Sets je Set eine Überschrift; w = Sieger (hervorheben) oder null
+export function legTiles(m, s, w) {
+  const out = [];
+  const setsMode = hasSets(m.format);
+  let legInSet = 0;
+  s.legList.forEach(function (leg, k) {
+    if (setsMode && (k === 0 || s.legList[k - 1].set !== leg.set)) {
+      legInSet = 0;
+      const done = s.setList[leg.set - 1];
+      out.push(el("div", { class: "zl-setlabel" }, [
+        el("b", { text: "Set " + leg.set }),
+        done ? el("span", { text: done.legs[0] + ":" + done.legs[1] + " · " + m.players[done.winner] }) : el("span", { text: "läuft" }),
+      ]));
+    }
+    legInSet++;
+    out.push(el("div", { class: "zl-leg" + (w !== null && leg.winner === w ? " win" : "") }, [
+      el("span", { class: "zl-leg-nr", text: "Leg " + (setsMode ? legInSet : k + 1) }),
+      el("b", { text: m.players[leg.winner] }),
+      el("span", { text: leg.darts + " Darts" }),
+      el("span", { text: "Checkout " + leg.checkout }),
+    ]));
+  });
+  return el("div", { class: "zl-legs" }, out);
 }
 
 function btn(text, cls, onclick, attrs) {
@@ -226,7 +292,7 @@ function setupView() {
         call(callsAtStart(cur.match, callerSettings().lang));
       } }, [profileAvatar(n), el("b", { text: n }), el("span", { text: "beginnt" })]);
     })),
-    el("p", { class: "zl-hint", text: "Danach wechselt der Anwurf jedes Leg." }),
+    el("p", { class: "zl-hint", text: hasSets(f) ? "Danach wechselt der Anwurf jedes Leg, und jedes Set beginnt der andere." : "Danach wechselt der Anwurf jedes Leg." }),
   ];
   // Format nur für dieses Spiel ändern (z. B. spontan First to 1)
   const fmt = el("div", { class: "zl-fmtbox" }, [
@@ -236,16 +302,21 @@ function setupView() {
   kids.push(fmt);
   if (ui.editFormat) {
     const startIn = el("input", { type: "text", inputmode: "numeric", value: String(f.start), "aria-label": "Startpunkte" });
-    const legsIn = el("input", { type: "text", inputmode: "numeric", value: String(f.legsToWin), "aria-label": "Gewinnlegs" });
+    const legsIn = el("input", { type: "text", inputmode: "numeric", value: String(f.legsToWin), "aria-label": hasSets(f) ? "Gewinnlegs je Set" : "Gewinnlegs" });
+    const setsIn = hasSets(f) ? el("input", { type: "text", inputmode: "numeric", value: String(f.setsToWin), "aria-label": "Gewinnsets" }) : null;
     const msg = el("p", { class: "zl-error" });
     kids.push(el("div", { class: "zl-fmtedit" }, [
       el("label", null, [el("span", { text: "Startpunkte" }), startIn]),
-      el("label", null, [el("span", { text: "Gewinnlegs" }), legsIn]),
+      setsIn ? el("label", null, [el("span", { text: "Gewinnsets" }), setsIn]) : null,
+      el("label", null, [el("span", { text: setsIn ? "Legs je Set" : "Gewinnlegs" }), legsIn]),
       btn("Übernehmen", "primary", function () {
         const st = parseInt(startIn.value, 10), lg = parseInt(legsIn.value, 10);
+        const se = setsIn ? parseInt(setsIn.value, 10) : 0;
         if (!(st >= 2 && st <= 1001)) { msg.textContent = "Startpunkte zwischen 2 und 1001 eintragen."; return; }
+        if (setsIn && !(se >= 1 && se <= 7)) { msg.textContent = "Gewinnsets zwischen 1 und 7 eintragen."; return; }
         if (!(lg >= 1 && lg <= 9)) { msg.textContent = "Gewinnlegs zwischen 1 und 9 eintragen."; return; }
         cur.format = Object.assign({}, f, { start: st, legsToWin: lg });
+        if (setsIn) cur.format.setsToWin = se;
         cur.customFormat = true;
         ui.editFormat = false; saveCur(); draw();
       }),
@@ -262,13 +333,8 @@ function playView(s) {
   const sum = summary(m);
   const board = el("div", { class: "zl-board" }, [0, 1].map(function (i) { return playerPanel(m, s, sum, i, true); }));
   const kids = [board];
-  const legStart = m.events.length && s.rest[0] === m.format.start && s.rest[1] === m.format.start;
-  if (legStart && s.lastLeg) {
-    kids.push(el("div", { class: "zl-banner" }, [
-      el("b", { text: "Leg an " + m.players[s.lastLeg.winner] }),
-      el("span", { text: s.lastLeg.checkout + " Checkout · " + s.lastLeg.darts + " Darts · " + s.legs[0] + ":" + s.legs[1] }),
-    ]));
-  }
+  const banner = legBanner(m, s);
+  if (banner) kids.push(el("div", { class: "zl-banner" }, [el("b", { text: banner.title }), el("span", { text: banner.text })]));
   kids.push(inputArea(s));
   return el("div", { class: "zl-play" }, kids);
 }
@@ -289,7 +355,9 @@ export function playerPanel(m, s, sum, i, markTurn) {
       el("span", { class: "zl-pname", text: m.players[i] }),
       s.legStarter === i ? el("span", { class: "zl-throw", text: "Anwurf", title: "Hat in diesem Leg angeworfen" }) : null,
     ]),
-    pips,
+    hasSets(m.format) ? el("div", { class: "zl-legline" }, [
+      pips, el("span", { class: "zl-setnum", text: "Sets " + s.sets[i], title: s.sets[i] + " von " + m.format.setsToWin + " Sets" }),
+    ]) : pips,
     el("div", { class: "zl-rest", text: String(rest) }),
     el("div", { class: "zl-way", text: weg ? weg.join(" · ") : " " }),
     el("div", { class: "zl-pstats" }, [
@@ -494,35 +562,34 @@ function doneView(s) {
   const w = s.winner, l = 1 - w;
   const idx = dayIdxByNr(cur.nr);
   const day = idx >= 0 ? state.days[idx] : null;
+  const setsMode = hasSets(m.format);
 
   // Kopf: Sieger und Ergebnis
   const hero = el("div", { class: "zl-hero" }, [
-    el("p", { class: "zl-kicker", text: "Sieg" }),
+    el("p", { class: "zl-kicker", text: setsMode ? "Sieg · Sets" : "Sieg" }),
     el("div", { class: "zl-hero-row" }, [
       el("div", { class: "zl-hero-side win" }, [profileAvatar(m.players[w]), el("b", { text: m.players[w] })]),
       el("div", { class: "zl-hero-score" }, [
-        el("span", { class: "win", text: String(s.legs[w]) }),
+        el("span", { class: "win", text: String(setsMode ? s.sets[w] : s.legs[w]) }),
         el("span", { class: "sep", text: ":" }),
-        el("span", { text: String(s.legs[l]) }),
+        el("span", { text: String(setsMode ? s.sets[l] : s.legs[l]) }),
       ]),
       el("div", { class: "zl-hero-side" }, [profileAvatar(m.players[l]), el("b", { text: m.players[l] })]),
     ]),
   ]);
 
-  // Legs der Reihe nach
-  const legs = el("div", { class: "zl-legs" }, s.legList.map(function (leg, k) {
-    return el("div", { class: "zl-leg" + (leg.winner === w ? " win" : "") }, [
-      el("span", { class: "zl-leg-nr", text: "Leg " + (k + 1) }),
-      el("b", { text: m.players[leg.winner] }),
-      el("span", { text: leg.darts + " Darts" }),
-      el("span", { text: "Checkout " + leg.checkout }),
-    ]);
-  }));
+  // Legs der Reihe nach (mit Sets je Set)
+  const legs = legTiles(m, s, w);
+
+  // Mit Sets: Legs über alle Sets
+  const legsTotal = {};
+  m.players.forEach(function (n, i) { legsTotal[n] = s.legList.filter(function (x) { return x.winner === i; }).length; });
 
   // Statistik nebeneinander, besserer Wert hervorgehoben
   const quote = function (p) { return p.doubles ? p.checkouts / p.doubles : null; };
   const stats = [
     ["Average", function (p) { return p.avg; }, function (v) { return v.toFixed(2).replace(".", ","); }, true],
+    ["Legs gesamt", function (p) { return legsTotal[p.name]; }, String, true, "sets"],
     ["First 9", function (p) { return p.f9; }, function (v) { return v.toFixed(2).replace(".", ","); }, true],
     ["Checkout", quote, function (v, p) { return Math.round(v * 100) + " %" + " (" + p.checkouts + "/" + p.doubles + ")"; }, true],
     ["Double In", function (p) { return p.inTry ? p.inHit / p.inTry : null; }, function (v, p) { return Math.round(v * 100) + " % (" + p.inHit + "/" + p.inTry + ")"; }, true, "in"],
@@ -536,7 +603,9 @@ function doneView(s) {
   const pa = sum[w], pb = sum[l];
   const table = el("div", { class: "zl-stats" }, [
     el("div", { class: "zl-stat head" }, [el("b", { text: pa.name }), el("span"), el("b", { text: pb.name })]),
-  ].concat(stats.filter(function (row) { return row[4] !== "in" || m.format.ein === "double"; }).map(function (row) {
+  ].concat(stats.filter(function (row) {
+    return (row[4] !== "in" || m.format.ein === "double") && (row[4] !== "sets" || setsMode);
+  }).map(function (row) {
     const va = row[1](pa), vb = row[1](pb);
     const has = function (v) { return v !== null && v !== undefined; };
     let better = -1;
@@ -564,6 +633,10 @@ function doneView(s) {
   return el("div", { class: "zl-done" }, [
     hero,
     legs,
+    setsMode ? setTable([pa.name, pb.name], s.setList.map(function (x, k) {
+      return { a: x.legs[w], b: x.legs[l], avgA: pa.setAvg[k], avgB: pb.setAvg[k],
+        missA: m.format.aus !== "single" ? pa.setMiss[k] : null, missB: m.format.aus !== "single" ? pb.setMiss[k] : null };
+    })) : null,
     table,
     notes.length ? el("p", { class: "zl-hint", text: notes.join(" ") }) : null,
     msgEl,
