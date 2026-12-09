@@ -8,9 +8,9 @@
 // =====================================================================
 import { LABELS } from "../kern/konstanten.js";
 import { el, getDialog, openDialog } from "../kern/dom.js";
-import { state, render } from "../kern/zustand.js";
-import { replay, summary } from "../zaehler/spiel.js";
-import { formatText } from "../zaehler/anzeige.js";
+import { state, render, dayName } from "../kern/zustand.js";
+import { replay, summary, hasSets } from "../zaehler/spiel.js";
+import { formatText, scoreShort, legBanner, legTiles } from "../zaehler/anzeige.js";
 import { minDarts, checkoutWeg } from "../zaehler/checkout.js";
 import { profileAvatar } from "../anzeige/profil.js";
 import { callerAvailable, callerSettings, callsAfterVisit, speak, silence, warmUp } from "../zaehler/caller.js";
@@ -109,7 +109,7 @@ export function liveFor(nr, id) {
 function liveScore(g) {
   if (!g) return "";
   const s = replay(g.match);
-  return s.legs[0] + ":" + s.legs[1];
+  return scoreShort(g.match, s);
 }
 
 // ---------------------------------------------------------------------
@@ -127,8 +127,8 @@ export function renderLiveBar() {
     box.appendChild(el("button", { type: "button", class: "live-chip" + (g.done ? " done" : ""), onclick: function () { openLive(g.key); },
       title: "Live ansehen" }, [
       el("span", { class: "live-dot", text: g.done ? "Beendet" : "● LIVE" }),
-      el("span", { class: "live-what", text: (LABELS[g.id] || g.id) + " · ST " + g.nr }),
-      el("b", { text: g.players[0] + " " + s.legs[0] + ":" + s.legs[1] + " " + g.players[1] }),
+      el("span", { class: "live-what", text: (LABELS[g.id] || g.id) + " · " + dayName(g.nr, true) }),
+      el("b", { text: g.players[0] + " " + scoreShort(g.match, s) + " " + g.players[1] }),
     ]));
   });
 }
@@ -175,15 +175,19 @@ function dec1(v) { return v.toFixed(1).replace(".", ","); }
 
 function tafel(g, m, s, sum) {
   const f = m.format;
-  const legNr = s.done ? s.legList.length : s.legs[0] + s.legs[1] + 1;
+  const sets = hasSets(f);
+  const legNr = s.done ? (sets ? s.legs[0] + s.legs[1] : s.legList.length) : s.legs[0] + s.legs[1] + 1;
+  const stand = s.done ? "Spielende" : (sets ? "Set " + (s.set + 1) + " · " : "") + "Leg " + legNr;
   const formatTeile = [String(f.start), f.ein === "double" ? "DI" : "SI",
     f.aus === "double" ? "DO" : f.aus === "master" ? "MO" : "SO"].join("-");
   const head = el("div", { class: "lt-head" }, [
     el("img", { class: "lt-logo", src: "app/icons/icon-192.png", alt: "" }),
     el("div", { class: "lt-title" }, [
-      el("b", { text: formatTeile + " · " + (s.done ? "Spielende" : "Leg " + legNr) }),
-      el("span", { text: (LABELS[g.id] || g.id) + " · Spieltag " + g.nr + " · " + formatText(f).split(" · ").pop() }),
+      // Mit Sets ist der Stand länger: Format in die zweite Zeile
+      el("b", { text: sets ? stand : formatTeile + " · " + stand }),
+      el("span", { text: (LABELS[g.id] || g.id) + " · " + (sets ? formatTeile : dayName(g.nr) + " · " + formatText(f).split(" · ").pop()) }),
     ]),
+    sets ? el("span", { class: "lt-col", text: "Sets" }) : null,
     el("span", { class: "lt-col", text: "Legs" }),
     el("span", { class: "lt-col", text: "Rest" }),
   ]);
@@ -210,11 +214,12 @@ function tafel(g, m, s, sum) {
         ]),
         atThrow ? el("span", { class: "lt-dot", title: "am Wurf", "aria-label": "am Wurf" }) : null,
       ]),
+      sets ? el("div", { class: "lt-box sets", text: String(s.sets[i]) }) : null,
       el("div", { class: "lt-box legs", text: String(s.legs[i]) }),
       el("div", { class: "lt-box rest", text: String(rest) }),
     ]);
   });
-  return el("div", { class: "lt" }, [head].concat(rows));
+  return el("div", { class: "lt" + (sets ? " with-sets" : "") }, [head].concat(rows));
 }
 
 // Fester Rahmen im Fenster: Vollbild geht nur für ihn (nicht für <dialog>),
@@ -300,7 +305,7 @@ function drawLive() {
   const bar = el("div", { class: "zl-bar" }, [
     close,
     el("div", { class: "zl-bar-text" }, [
-      el("span", { class: "zl-title" }, [el("span", { class: "live-dot", text: g.done ? "Beendet" : "● LIVE" }), document.createTextNode(" " + (LABELS[g.id] || g.id) + " · Spieltag " + g.nr)]),
+      el("span", { class: "zl-title" }, [el("span", { class: "live-dot", text: g.done ? "Beendet" : "● LIVE" }), document.createTextNode(" " + (LABELS[g.id] || g.id) + " · " + dayName(g.nr))]),
       el("span", { class: "zl-format", text: formatText(m.format) }),
     ]),
     callerAvailable() ? iconBtn(sound ? "🔊" : "🔇", sound ? "Ansagen ausschalten" : "Ansagen einschalten", function () {
@@ -320,25 +325,16 @@ function drawLive() {
   kids.push(tafel(g, m, s, sum));
   if (s.done) {
     kids.push(el("div", { class: "zl-banner" }, [
-      el("b", { text: m.players[s.winner] + " gewinnt " + Math.max(s.legs[0], s.legs[1]) + ":" + Math.min(s.legs[0], s.legs[1]) }),
+      el("b", { text: m.players[s.winner] + " gewinnt " + (hasSets(m.format)
+        ? Math.max(s.sets[0], s.sets[1]) + ":" + Math.min(s.sets[0], s.sets[1]) + " Sets"
+        : Math.max(s.legs[0], s.legs[1]) + ":" + Math.min(s.legs[0], s.legs[1])) }),
       el("span", { text: "Das Ergebnis erscheint im Turnierbaum, sobald es gespeichert ist." }),
     ]));
-  } else if (m.events.length && s.lastLeg && s.rest[0] === m.format.start && s.rest[1] === m.format.start) {
-    kids.push(el("div", { class: "zl-banner" }, [
-      el("b", { text: "Leg an " + m.players[s.lastLeg.winner] }),
-      el("span", { text: s.lastLeg.checkout + " Checkout · " + s.lastLeg.darts + " Darts · " + s.legs[0] + ":" + s.legs[1] }),
-    ]));
+  } else {
+    const banner = legBanner(m, s);
+    if (banner) kids.push(el("div", { class: "zl-banner" }, [el("b", { text: banner.title }), el("span", { text: banner.text })]));
   }
-  if (s.legList.length) {
-    kids.push(el("div", { class: "zl-legs" }, s.legList.map(function (leg, k) {
-      return el("div", { class: "zl-leg" }, [
-        el("span", { class: "zl-leg-nr", text: "Leg " + (k + 1) }),
-        el("b", { text: m.players[leg.winner] }),
-        el("span", { text: leg.darts + " Darts" }),
-        el("span", { text: "Checkout " + leg.checkout }),
-      ]);
-    })));
-  }
+  if (s.legList.length) kids.push(legTiles(m, s, null));
   frame.appendChild(bar);
   kids.push(reactionBar());
   frame.appendChild(el("div", { class: "zl-body live-body" }, [el("div", { class: "lt-wrap" }, kids)]));

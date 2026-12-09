@@ -7,7 +7,7 @@
 // =====================================================================
 import { LABELS } from "../kern/konstanten.js";
 import { clone } from "../kern/hilfen.js";
-import { state } from "../kern/zustand.js";
+import { state, dayName } from "../kern/zustand.js";
 
 const MERGE_GROUPS = ["sieger", "ergebnisse", "statistik", "verlauf", "bonus", "stechen"];
 
@@ -71,7 +71,7 @@ export function conflictLabel(key) {
   }
   const names = { da: "Spieltag angelegt/gelöscht", datum: "Datum", spieler: "Spielerliste", sieger: "Sieger",
     ergebnisse: "Legs", statistik: "Average/Doppel", verlauf: "Legverlauf", bonus: "Bonuswerte", stechen: "Stechen" };
-  let t = "Spieltag " + parts[1] + " · " + (names[parts[2]] || parts[2]);
+  let t = dayName(parts[1]) + " · " + (names[parts[2]] || parts[2]);
   if (parts[3]) t += " · " + (LABELS[parts[3]] || parts[3]);
   return t;
 }

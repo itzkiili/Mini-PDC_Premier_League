@@ -13,12 +13,19 @@
 //    legs        Gewinnlegs in normalen Runden (2 = Best of 3)
 //    legsFinale  Gewinnlegs im großen Finale (3 = Best of 5)
 //    legsPlus    zusätzliche Gewinnlegs an diesem Spieltag (170er-Legs: 1)
+//    sets        Gewinnsets (0 = ohne Sets, nur Legs); mit Sets gilt:
+//    setsFinale  Gewinnsets im großen Finale
+//    legsSet     Gewinnlegs für einen Set (2 = Best of 3 Legs)
+//                (legs, legsFinale und legsPlus zählen dann nicht)
 // =====================================================================
 
-export const MODUS_STANDARD = { start: 501, ein: "single", aus: "double", legs: 2, legsFinale: 3, legsPlus: 0 };
+export const MODUS_STANDARD = { start: 501, ein: "single", aus: "double", legs: 2, legsFinale: 3, legsPlus: 0, sets: 0, setsFinale: 0, legsSet: 2 };
+
+// Standard für die Finals am Saisonende: Sets, Finale länger
+export const MODUS_FINALS = { sets: 2, setsFinale: 3, legsSet: 2 };
 
 // Reihenfolge der Felder beim Schreiben von ergebnisse.js
-export const MODUS_FELDER = ["start", "ein", "aus", "legs", "legsFinale", "legsPlus"];
+export const MODUS_FELDER = ["start", "ein", "aus", "legs", "legsFinale", "legsPlus", "sets", "setsFinale", "legsSet"];
 
 // Fertige Modi für Spezial-Spieltage (Regelwerk 3.2)
 export const MODUS_VORLAGEN = [
@@ -37,6 +44,9 @@ const PRUEFEN = {
   legs: function (v) { return Number.isInteger(v) && v >= 1 && v <= 9; },
   legsFinale: function (v) { return Number.isInteger(v) && v >= 1 && v <= 9; },
   legsPlus: function (v) { return Number.isInteger(v) && v >= 0 && v <= 5; },
+  sets: function (v) { return Number.isInteger(v) && v >= 0 && v <= 7; },
+  setsFinale: function (v) { return Number.isInteger(v) && v >= 0 && v <= 7; },
+  legsSet: function (v) { return Number.isInteger(v) && v >= 1 && v <= 9; },
 };
 
 // Nur gültige Felder übernehmen; nichts Gültiges -> null
@@ -61,15 +71,25 @@ export function dayModus(day, liga) {
   return Object.assign(seasonModus(liga), cleanModus(day && day.modus));
 }
 
-// Gewinnlegs für ein bestimmtes Spiel (VF1, Finale, G2, …)
+// Gewinnsets für ein bestimmtes Spiel (0 = ohne Sets)
+export function setsToWin(m, matchId) {
+  if (!m.sets) return 0;
+  return matchId === "Finale" ? (m.setsFinale || m.sets) : m.sets;
+}
+
+// Gewinnlegs für ein bestimmtes Spiel (VF1, Finale, G2, …); mit Sets: je Set
 export function legsToWin(m, matchId) {
+  if (setsToWin(m, matchId)) return m.legsSet || 2;
   return (matchId === "Finale" ? m.legsFinale : m.legs) + (m.legsPlus || 0);
 }
 
-// Format eines Spiels, z. B. für den Zähler: { start, ein, aus, legsToWin }
+// Format eines Spiels, z. B. für den Zähler: { start, ein, aus, legsToWin, setsToWin? }
 export function matchFormat(day, liga, matchId) {
   const m = dayModus(day, liga);
-  return { start: m.start, ein: m.ein, aus: m.aus, legsToWin: legsToWin(m, matchId) };
+  const f = { start: m.start, ein: m.ein, aus: m.aus, legsToWin: legsToWin(m, matchId) };
+  const sets = setsToWin(m, matchId);
+  if (sets) f.setsToWin = sets;
+  return f;
 }
 
 // Passende Vorlage für den Modus eines Spieltags (oder null)
@@ -82,8 +102,14 @@ export function vorlageOf(dayModusRaw) {
 // "Best of 3"
 export function bestOf(n) { return "Best of " + (2 * n - 1); }
 
+// Länge eines Spiels, z. B. "Best of 5" oder "Best of 3 Sets (je Best of 3 Legs)"
+export function lengthText(m, matchId) {
+  const sets = setsToWin(m, matchId);
+  if (sets) return bestOf(sets) + " Sets (je " + bestOf(legsToWin(m, matchId)) + " Legs)";
+  return bestOf(legsToWin(m, matchId));
+}
+
 // Kurzbeschreibung, z. B. "170 Double Out · Best of 5"
 export function modusText(m, finale) {
-  const legs = finale ? legsToWin(m, "Finale") : legsToWin(m, "VF1");
-  return m.start + (m.ein === "double" ? " Double In" : "") + " " + AUS_NAMEN[m.aus] + " · " + bestOf(legs);
+  return m.start + (m.ein === "double" ? " Double In" : "") + " " + AUS_NAMEN[m.aus] + " · " + lengthText(m, finale ? "Finale" : "VF1");
 }

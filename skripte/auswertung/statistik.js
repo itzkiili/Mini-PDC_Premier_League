@@ -5,7 +5,7 @@ import { PLAY_ORDER, LABELS } from "../kern/konstanten.js";
 import { toNum } from "../kern/hilfen.js";
 import { state, currentSeasonLabel } from "../kern/zustand.js";
 import { addMatchStats, newAcc } from "./tabelle.js";
-import { resolveAll } from "./spieltag.js";
+import { resolveAll, legsOf } from "./spieltag.js";
 import { tippList, tippWinners } from "./tippspiel.js";
 
 // Ausgewertete Spieltage aller archivierten Saisons vor der angezeigten, älteste zuerst
@@ -30,6 +30,8 @@ export function playerStats(name) {
     w: 0, l: 0, lw: 0, ll: 0, legGames: 0, dec: 0, decW: 0, nil: 0,
     bonus: 0, donePoints: 0, n180: 0, hiCo: null, bestLeg: null, coTops: 0, legTops: 0, days180: 0,
     history: [], results: [], opp: {}, tipp: 0, tippGames: 0, tippWins: 0,
+    // Finals am Saisonende: Platz und Sets
+    finals: null, sw: 0, sl: 0, setGames: 0, setAvgs: [],
   });
   // Tippspiele
   tippList(state.liga).forEach(function (t) {
@@ -39,9 +41,13 @@ export function playerStats(name) {
   });
   state.resolved.forEach(function (d, idx) {
     if (d.players.indexOf(name) < 0) return;
-    st.days++;
+    const fin = !!d.finals;   // Finals: keine Punkte, kein Spieltag, aber Spiele und Bestwerte zählen
     const pl = d.places.filter(function (p) { return p.name === name; })[0];
-    st.history.push({ nr: d.nr != null ? d.nr : idx + 1, place: pl ? pl.place : null });
+    if (fin) st.finals = { place: pl ? pl.place : null, nr: d.nr };
+    else {
+      st.days++;
+      st.history.push({ nr: d.nr != null ? d.nr : idx + 1, place: pl ? pl.place : null });
+    }
 
     // Bonus
     const bp = d.bonus.per[name];
@@ -49,17 +55,17 @@ export function playerStats(name) {
     st.bonus += bpts; st.points += bpts;
     if (bp) {
       st.n180 += bp.n180 || 0;
-      if (bp.n180) st.days180++;
-      if (bp.gotCo) st.coTops++;
+      if (bp.n180 && !fin) st.days180++;
+      if (bp.gotCo && !fin) st.coTops++;
       if (bp.co && (st.hiCo === null || bp.co > st.hiCo)) st.hiCo = bp.co;
       // Kürzestes Leg: Bonuspunkte immer, Statistik nur im normalen Modus
       if (d.standard !== false) {
-        if (bp.gotLeg) st.legTops++;
+        if (bp.gotLeg && !fin) st.legTops++;
         if (bp.leg && (st.bestLeg === null || bp.leg < st.bestLeg)) st.bestLeg = bp.leg;
       }
     }
     // Platzierung
-    if (pl) {
+    if (pl && !fin) {
       st.doneDays++;
       st.points += pl.points;
       st.donePoints += pl.points + bpts;
@@ -79,13 +85,22 @@ export function playerStats(name) {
       if (won) st.w++; else st.l++;
       const o = st.opp[opp] || (st.opp[opp] = { name: opp, w: 0, l: 0, lw: 0, ll: 0, legs: false });
       if (won) o.w++; else o.l++;
-      if (mt.score) {
-        const mine = an === name ? mt.score.a : mt.score.b;
-        const theirs = an === name ? mt.score.b : mt.score.a;
+      const legs = legsOf(mt);
+      if (legs) {
+        const mine = an === name ? legs.a : legs.b;
+        const theirs = an === name ? legs.b : legs.a;
         st.lw += mine; st.ll += theirs; st.legGames++;
         o.lw += mine; o.ll += theirs; o.legs = true;
-        if (Math.abs(mine - theirs) === 1 && Math.min(mine, theirs) > 0) { st.dec++; if (mine > theirs) st.decW++; }
+        if (!mt.isSets && Math.abs(mine - theirs) === 1 && Math.min(mine, theirs) > 0) { st.dec++; if (mine > theirs) st.decW++; }
         if (won && theirs === 0) st.nil++;
+      }
+      // Sets (Finals)
+      if (mt.isSets && mt.score) {
+        st.sw += an === name ? mt.score.a : mt.score.b;
+        st.sl += an === name ? mt.score.b : mt.score.a;
+        st.setGames++;
+        const sa = mt.stats && mt.stats[name] && mt.stats[name].sa;
+        if (Array.isArray(sa)) sa.forEach(function (v) { if (toNum(v) !== null) st.setAvgs.push(toNum(v)); });
       }
     });
   });
@@ -127,11 +142,15 @@ export function headToHead(a, b, resolvedList, season) {
       const an = mt.a.name, bn = mt.b.name;
       if (!((an === a && bn === b) || (an === b && bn === a))) return;
       const aFirst = an === a;
-      const sa = mt.score ? (aFirst ? mt.score.a : mt.score.b) : null;
-      const sb = mt.score ? (aFirst ? mt.score.b : mt.score.a) : null;
+      const legs = legsOf(mt);
+      const sa = legs ? (aFirst ? legs.a : legs.b) : null;
+      const sb = legs ? (aFirst ? legs.b : legs.a) : null;
+      // Sets (Finals): werden statt der Legs angezeigt
+      const sets = mt.isSets && mt.score ? { a: aFirst ? mt.score.a : mt.score.b, b: aFirst ? mt.score.b : mt.score.a } : null;
       const avgOf = function (n) { const ps = mt.stats && mt.stats[n]; return ps ? toNum(ps.avg) : null; };
       list.push({
         nr: d.nr != null ? d.nr : idx + 1, label: LABELS[id], aWon: mt.winner === a, season: season || null,
+        finals: !!d.finals, sets: sets,
         sa: sa, sb: sb, avgA: avgOf(a), avgB: avgOf(b),
         mt: mt, datum: d.datum || "", modus: d.modus, standard: d.standard,   // für den Spielbericht
       });

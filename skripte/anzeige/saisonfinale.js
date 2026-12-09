@@ -8,10 +8,16 @@ import { nameBtn } from "./spielerkarte.js";
 import { openCompare } from "./vergleich.js";
 import { swipeHint } from "./spieltag.js";
 
-export function renderSeasonFinal(rows, playedDays) {
+export function renderSeasonFinal(rows, playedDays, hasFinals) {
   const box = document.getElementById("final-bracket");
   const note = document.getElementById("final-note");
   if (!box) return;
+  // Saison beendet: die Finals stehen oben neben den Spieltagen
+  const sec = document.getElementById("saisonfinale");
+  if (sec) sec.hidden = !!hasFinals;
+  const link = document.querySelector('a[href="#saisonfinale"], a[href="#finals"]');
+  if (link) { link.textContent = hasFinals ? "Finals" : "Saisonfinale"; link.setAttribute("href", hasFinals ? "#finals" : "#saisonfinale"); }
+  if (hasFinals) { box.innerHTML = ""; return; }
   box.innerHTML = "";
   note.textContent = viewingArchive()
     ? "Paarungen nach der Abschlusstabelle dieser Saison."

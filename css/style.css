@@ -905,3 +905,38 @@ dialog { overscroll-behavior: contain; }
   border-radius: 999px; padding: 4px 12px 4px 4px; cursor: pointer; }
 .recap-chip .avatar { width: 26px; height: 26px; font-size: 0.7rem; }
 @media (hover: hover) { .recap-chip:hover { border-color: var(--accent); } }
+
+/* ---------- Sets (Finals) ---------- */
+.lt.with-sets .lt-head { grid-template-columns: auto 1fr var(--lt-box-legs) var(--lt-box-legs) var(--lt-box); }
+.lt.with-sets .lt-row { grid-template-columns: 1fr var(--lt-box-legs) var(--lt-box-legs) var(--lt-box); }
+.lt-box.sets { font-size: 1.5em; background: var(--surface-2); color: var(--text); border: 1.5px solid var(--accent); }
+.lt-row.won .lt-box.sets { background: var(--accent); color: var(--bg); }
+.zl-legline { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; }
+.zl-legline .zl-pips { margin-top: 0; }
+.zl-setnum { font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font-variant-numeric: tabular-nums; }
+.zl-setlabel { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; margin-top: 6px;
+  font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.zl-setlabel:first-child { margin-top: 0; }
+.zl-setlabel b { color: var(--accent); }
+.zl-sets { margin: 14px 0 4px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.zl-set { display: grid; grid-template-columns: 2.4em 1fr auto 1fr; align-items: center; gap: 6px; padding: 8px 10px; }
+.zl-set + .zl-set { border-top: 1px solid var(--line); }
+.zl-set.head { background: var(--surface-2); font-size: 0.8rem; color: var(--muted); }
+.zl-set.head b:last-child { text-align: right; }
+.zl-set-nr { color: var(--muted); font-variant-numeric: tabular-nums; }
+.zl-set-side { display: flex; flex-direction: column; min-width: 0; }
+.zl-set-side:last-child { align-items: flex-end; text-align: right; }
+.zl-set-side b { font-size: 1.1rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.zl-set-side.win b { color: var(--accent); }
+.zl-set-side span { font-size: 0.78rem; color: var(--muted); }
+.zl-set .sep { color: var(--muted); }
+.tabs button.tab-finals { border-color: var(--accent); }
+.finals-note { margin: 4px 0 12px; }
+@media (max-width: 420px) {
+  .lt.with-sets { --lt-box: 3.3em; --lt-box-legs: 2.1em; }
+  .lt.with-sets .lt-head { gap: 0 6px; }
+  .lt.with-sets .lt-logo { width: 1.7em; height: 1.7em; }
+  .lt.with-sets .lt-title b { font-size: 1em; }
+  .lt.with-sets .lt-col { font-size: 0.7em; letter-spacing: 0.04em; }
+}

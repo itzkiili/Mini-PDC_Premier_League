@@ -6,10 +6,10 @@ import { LABELS } from "../kern/konstanten.js";
 import { el } from "../kern/dom.js";
 import { clean, toNum } from "../kern/hilfen.js";
 import {
-  MODUS_VORLAGEN, AUS_NAMEN, cleanModus, seasonModus, dayModus, vorlageOf, modusText, bestOf, legsToWin,
+  MODUS_VORLAGEN, AUS_NAMEN, cleanModus, seasonModus, dayModus, vorlageOf, modusText, bestOf, legsToWin, lengthText,
 } from "../auswertung/modus.js";
 import { state, bonusCfg, changed, render } from "../kern/zustand.js";
-import { cleanupDay } from "../auswertung/spieltag.js";
+import { cleanupDay, resolveDay } from "../auswertung/spieltag.js";
 import { isPinnedDay } from "../anzeige/navigation.js";
 import { setStatus } from "./leiste.js";
 
@@ -41,8 +41,8 @@ export function pinDayButton(day) {
 }
 
 export function deleteDayButton(day) {
-  return el("button", { class: "btn danger", type: "button", text: "Spieltag löschen", onclick: function () {
-    if (!confirm("Spieltag " + (day.nr != null ? day.nr : "") + " wirklich löschen?")) return;
+  return el("button", { class: "btn danger", type: "button", text: day.finals ? "Finals löschen" : "Spieltag löschen", onclick: function () {
+    if (!confirm(day.finals ? "Finals wirklich löschen? Die Saison ist dann wieder offen." : "Spieltag " + (day.nr != null ? day.nr : "") + " wirklich löschen?")) return;
     state.days.splice(state.currentIdx, 1);
     state.currentIdx = state.days.length - 1;
     changed();
@@ -77,6 +77,7 @@ export function playerEditor(day) {
         onchange: function (e) {
           const arr = raw.slice();
           arr[i] = clean(e.target.value);
+          if (day.finals && raw[i] && raw[i] !== arr[i]) dropMatchesOf(day, clean(raw[i]));
           day.spieler = arr;
           cleanupDay(day);
           changed();
@@ -84,11 +85,27 @@ export function playerEditor(day) {
       }),
     ]);
   });
+  if (day.finals) return el("div", { class: "card edit-card" }, [
+    el("h3", { text: "Spieler der Finals" }),
+    el("div", { class: "players-grid" }, inputs),
+    el("p", { class: "hint", text: "Aus der Abschlusstabelle: A = Platz 1, B = Platz 8, C = Platz 4, D = Platz 5, E = Platz 2, F = Platz 7, G = Platz 3, H = Platz 6. " +
+      "Kann jemand nicht, einfach den Namen ersetzen (z. B. durch Platz 9). Schon eingetragene Ergebnisse dieses Spielers werden dabei entfernt." }),
+  ]);
   return el("div", { class: "card edit-card" }, [
     el("h3", { text: "Spieler an diesem Spieltag" }),
     el("div", { class: "players-grid" }, inputs),
     el("p", { class: "hint", text: "VF1: A gegen B, VF2: C gegen D, VF3: E gegen F, VF4: G gegen H. Bei 5 oder 6 Spielern nur die ersten Felder ausfüllen, dann wird in Dreiergruppen gespielt. Leere Felder bei 7 Spielern bedeuten ein Freilos." }),
   ]);
+}
+
+// Finals: wird ein Spieler ersetzt, sind seine Spiele neu zu spielen
+function dropMatchesOf(day, name) {
+  const r = resolveDay(day, []);
+  Object.keys(r.matches).forEach(function (id) {
+    const mt = r.matches[id];
+    if (mt.a.name !== name && mt.b.name !== name) return;
+    ["sieger", "ergebnisse", "statistik", "verlauf"].forEach(function (k) { if (day[k]) delete day[k][id]; });
+  });
 }
 
 // ---------------------------------------------------------------------
@@ -181,6 +198,36 @@ function customModusFields(day, season) {
 }
 
 // ---------------------------------------------------------------------
+//  Spielmodus der Finals: Sets und Legs je Set (immer ausdrücklich gespeichert)
+// ---------------------------------------------------------------------
+export function finalsModusEditor(day) {
+  const eff = dayModus(day, state.liga);
+  function number(label, field, value, min, max, msg) {
+    return el("label", null, [document.createTextNode(label), el("input", {
+      type: "text", inputmode: "numeric", class: "st-in", value: String(value), "aria-label": label,
+      oninput: digitsOnly,
+      onchange: function (e) {
+        const v = parseInt(e.target.value, 10);
+        if (!isFinite(v) || v < min || v > max) { e.target.value = String(value); setStatus(msg, "err"); return; }
+        day.modus = day.modus || {};
+        day.modus[field] = v;
+        changed();
+      },
+    })]);
+  }
+  return el("div", { class: "card edit-card" }, [
+    el("h3", { text: "Format der Finals" }),
+    el("div", { class: "modus-grid" }, [
+      number("Gewinnsets", "sets", eff.sets || 2, 1, 7, "Gewinnsets zwischen 1 und 7 eintragen."),
+      number("Gewinnsets Finale", "setsFinale", eff.setsFinale || eff.sets || 3, 1, 7, "Gewinnsets zwischen 1 und 7 eintragen."),
+      number("Gewinnlegs je Set", "legsSet", eff.legsSet || 2, 1, 9, "Gewinnlegs zwischen 1 und 9 eintragen."),
+    ]),
+    el("p", { class: "hint", text: modusText(eff) + ", Finale " + lengthText(eff, "Finale") +
+      ". In den Spielen trägst du die gewonnenen Sets ein; der Live-Zähler zählt Legs und Sets selbst." }),
+  ]);
+}
+
+// ---------------------------------------------------------------------
 //  Legs eines Spiels: − [Feld] +
 // ---------------------------------------------------------------------
 export function scoreInput(day, match, side) {
@@ -222,11 +269,12 @@ export function scoreInput(day, match, side) {
   }
 
   const label = s.name + " (" + LABELS[match.id] + ")";
+  const unit = match.isSets ? ["Ein Set", "Sets "] : ["Ein Leg", "Legs "];
   return el("span", { class: "score-ctl", onclick: function (e) { e.stopPropagation(); } }, [
-    el("button", { type: "button", class: "step", text: "−", "aria-label": "Ein Leg weniger für " + label, onclick: function (e) { step(e, -1); } }),
+    el("button", { type: "button", class: "step", text: "−", "aria-label": unit[0] + " weniger für " + label, onclick: function (e) { step(e, -1); } }),
     el("input", {
       class: "score-in", type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "2", value: val,
-      "aria-label": "Legs " + label, "data-side": side,
+      "aria-label": unit[1] + label, "data-side": side,
       onclick: function (e) { e.stopPropagation(); },
       onkeydown: function (e) {
         e.stopPropagation();
@@ -236,7 +284,7 @@ export function scoreInput(day, match, side) {
       oninput: function (e) { e.target.value = e.target.value.replace(/[^0-9]/g, "").slice(0, 2); },
       onchange: function (e) { commit(e.target.closest(".match")); },
     }),
-    el("button", { type: "button", class: "step plus", text: "+", "aria-label": "Ein Leg mehr für " + label, onclick: function (e) { step(e, 1); } }),
+    el("button", { type: "button", class: "step plus", text: "+", "aria-label": unit[0] + " mehr für " + label, onclick: function (e) { step(e, 1); } }),
   ]);
 }
 
@@ -373,7 +421,7 @@ export function bonusEditor(day, d) {
     ]);
   });
   return el("div", { class: "bonus-box" }, [
-    el("h3", { text: "Bonuspunkte an diesem Spieltag" }),
+    el("h3", { text: d.finals ? "Bestwerte der Finals (ohne Bonuspunkte)" : "Bonuspunkte an diesem Spieltag" }),
     el("div", { class: "card table-wrap" }, [el("table", { class: "bonus-edit" }, [
       el("thead", null, [el("tr", null, [
         el("th", { text: "Spieler" }), el("th", { class: "num", text: "High Finish" }),

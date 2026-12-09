@@ -131,12 +131,12 @@ function duelBox(a, b, duelsSeason, duelsAll, multiSeason) {
       withLegs.length ? el("span", { class: "note", text: "Legs " + la + ":" + lb }) : null,
     ]),
     el("table", { class: "mini cmp-duels" }, [el("tbody", null, shownDuels.map(function (x) {
-      const res = x.sa !== null ? x.sa + ":" + x.sb : (x.aWon ? "Sieg" : "Niederlage");
+      const res = x.sets ? x.sets.a + ":" + x.sets.b + " Sets" : x.sa !== null ? x.sa + ":" + x.sb : (x.aWon ? "Sieg" : "Niederlage");
       const avgs = (x.avgA !== null || x.avgB !== null) ? "Ø " + fmtAvg(x.avgA) + " / " + fmtAvg(x.avgB) : "";
-      const open = function () { openMatchReport({ mt: x.mt, nr: x.nr, datum: x.datum, season: showAll ? x.season : null, modus: x.modus, standard: x.standard }); };
+      const open = function () { openMatchReport({ mt: x.mt, nr: x.nr, finals: x.finals, datum: x.datum, season: showAll ? x.season : null, modus: x.modus, standard: x.standard }); };
       return el("tr", { class: "duel-row", role: "button", tabindex: "0", title: "Statistik zu diesem Spiel", onclick: open,
         onkeydown: function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } } }, [
-        el("td", { class: "dash", text: (showAll ? shortSeason(x.season) + " · " : "") + "ST " + x.nr }),
+        el("td", { class: "dash", text: (showAll ? shortSeason(x.season) + " · " : "") + (x.finals ? "Finals" : "ST " + x.nr) }),
         el("td", { text: x.label }),
         el("td", { class: "num " + (x.aWon ? "good" : "bad"), text: res }),
         el("td", { class: "num dash opt-avg", text: avgs }),
@@ -201,6 +201,7 @@ function seasonBars(a, b, sa, sb) {
 function compareChart(a, histA, b, histB) {
   const days = [];
   state.resolved.forEach(function (d, idx) {
+    if (d.finals) return;
     const nr = d.nr != null ? d.nr : idx + 1;
     const pa = histA.filter(function (h) { return h.nr === nr; })[0];
     const pb = histB.filter(function (h) { return h.nr === nr; })[0];

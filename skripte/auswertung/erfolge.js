@@ -71,7 +71,7 @@ export function computeAchievements() {
   };
   const mark = function (name, id, i, s, d, detail) {
     const st = slot(name, id);
-    if (!st[i]) st[i] = { season: s.label, current: s.current, nr: d.nr, datum: d.datum || "", detail: detail || "", tipp: d.tipp || null };
+    if (!st[i]) st[i] = { season: s.label, current: s.current, nr: d.nr, datum: d.datum || "", detail: detail || "", tipp: d.tipp || null, finals: !!d.finals };
   };
   // art "zahl": hochzählen, bei Erreichen einer Stufe merken
   const add = function (name, id, by, s, d) {
@@ -88,15 +88,16 @@ export function computeAchievements() {
 
   seasonsForAchievements().forEach(function (s) {
     s.resolved.forEach(function (d) {
+      const fin = !!d.finals;   // Finals: kein Spieltag, keine Platzierung, kein Bonus
       d.players.forEach(function (name) {
         if (!name) return;
-        add(name, "stamm", 1, s, d);
+        if (!fin) add(name, "stamm", 1, s, d);
         const bp = d.bonus && d.bonus.per[name];
         if (bp && bp.co > 0) reach(name, "finish", function (z) { return bp.co >= z; }, s, d, String(bp.co));
         if (bp && bp.leg > 0 && d.standard !== false) reach(name, "kurz", function (z) { return bp.leg <= z; }, s, d, bp.leg + " Darts");
         if (d.bonus) add(name, "bonus", d.bonus.pointsOf(name), s, d);
       });
-      d.places.forEach(function (pl) {
+      if (!fin) d.places.forEach(function (pl) {
         if (pl.place === 1 && pl.name) add(pl.name, "sieg", 1, s, d);
         if (pl.place === 2 && pl.name) add(pl.name, "pech", 1, s, d);
       });
@@ -104,7 +105,7 @@ export function computeAchievements() {
         const mt = d.matches[id];
         if (!mt || mt.state !== "gespielt") return;
         const an = mt.a.name, bn = mt.b.name;
-        if (mt.score && mt.winner) {
+        if (mt.score && mt.winner && !mt.isSets) {
           const sa = mt.score.a, sb = mt.score.b;
           if (Math.abs(sa - sb) === 1 && Math.min(sa, sb) > 0) add(mt.winner, "nerven", 1, s, d);
         }
@@ -115,8 +116,9 @@ export function computeAchievements() {
           const opp = name === an ? bn : an;
           const avg = toNum(ps.avg), miss = toNum(ps.miss);
           if (avg !== null && d.standard !== false) reach(name, "avg", function (z) { return avg >= z; }, s, d, fmtAvg(avg) + " gegen " + opp);
-          if (miss !== null && mt.score) {
-            const hit = name === an ? mt.score.a : mt.score.b;
+          const legs = mt.isSets ? mt.legScore : mt.score;
+          if (miss !== null && legs) {
+            const hit = name === an ? legs.a : legs.b;
             const q = hit > 0 ? hit / (hit + miss) * 100 : 0;
             if (q > 0) reach(name, "doppel", function (z) { return q > z; }, s, d, Math.round(q) + " % gegen " + opp);
           }

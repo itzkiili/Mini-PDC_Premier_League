@@ -11,7 +11,7 @@ import { tableStechenEl } from "../bearbeiten/eingabe.js";
 
 // Indizes der Spieltage, an denen schon jemand platziert ist
 export function playedDays(resolved) {
-  return resolved.map(function (d, i) { return d.places.some(function (pl) { return pl.name; }) ? i : -1; })
+  return resolved.map(function (d, i) { return !d.finals && d.places.some(function (pl) { return pl.name; }) ? i : -1; })
     .filter(function (i) { return i >= 0; });
 }
 

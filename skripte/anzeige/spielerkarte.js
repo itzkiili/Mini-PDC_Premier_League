@@ -80,6 +80,10 @@ function statTiles(st) {
     tile("Höchstes Finish", st.hiCo ? String(st.hiCo) : "–", st.coTops ? st.coTops + "× Tagesbestwert" : (st.hiCo ? "Saison-Bestwert" : "noch nicht erfasst")),
     tile("Kürzestes Leg", st.bestLeg ? st.bestLeg + " Darts" : "–", st.legTops ? st.legTops + "× Tagesbestwert" : (st.bestLeg ? "Saison-Bestwert" : "noch nicht erfasst")),
     st.inTry ? tile("Double-In-Quote", pct(st.inHit, st.inTry), st.inHit + " von " + st.inTry + " Darts aufs Doppel") : null,
+    st.finals ? tile("Finals", st.finals.place ? (st.finals.place === 1 ? "🏆 Sieger" : st.finals.place + ". Platz") : "läuft",
+      st.setGames ? "Sets " + st.sw + ":" + st.sl : "noch keine Sets") : null,
+    st.setAvgs.length ? tile("Average je Set", fmtAvg(st.setAvgs.reduce(function (a, b) { return a + b; }, 0) / st.setAvgs.length),
+      "Bester Set: " + fmtAvg(Math.max.apply(null, st.setAvgs))) : null,
     st.tippGames ? tile("Tippspiele", st.tippWins + " von " + st.tippGames + " gewonnen", st.tipp ? "+" + st.tipp + " Punkte" : "noch keine Punkte") : null,
   ]);
 }

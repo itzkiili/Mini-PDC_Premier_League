@@ -5,7 +5,7 @@
 //  „Als Bild teilen“: ein Bild (1080 × 1350) im Liga-Design.
 // =====================================================================
 import { el, getDialog, openDialog } from "../kern/dom.js";
-import { state } from "../kern/zustand.js";
+import { state, dayName } from "../kern/zustand.js";
 import { STUFEN_ICON } from "../auswertung/erfolge.js";
 import { recapFor } from "../auswertung/rueckblick.js";
 import { profileAvatar, profileOf, safeImg } from "./profil.js";
@@ -68,7 +68,7 @@ function slidesFor(r) {
     out.push(slide("Scoring", r.avg !== null ? dec(r.avg) : dec(r.bestAvg.value),
       r.avg !== null ? "Average über die Saison" : "bester Average",
       facts([
-        r.bestAvg ? ["bester Average · gegen " + r.bestAvg.opp + ", ST " + r.bestAvg.nr, dec(r.bestAvg.value)] : null,
+        r.bestAvg ? ["bester Average · gegen " + r.bestAvg.opp + ", " + dayName(r.bestAvg.nr, true), dec(r.bestAvg.value)] : null,
         r.f9 !== null ? ["First 9", dec(r.f9)] : null,
         r.coQuote !== null ? ["Checkout-Quote", pct(r.coQuote)] : null,
       ])));

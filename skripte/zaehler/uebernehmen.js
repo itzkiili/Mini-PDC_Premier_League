@@ -1,6 +1,8 @@
 // =====================================================================
 //  Ergebnis des Zählers in den Spieltag schreiben
 //
+//  Mit Sets (Finals):  in ergebnisse die Sets, im Verlauf die Nummer des Sets,
+//                      je Set Average (sa) und Missed Doubles (sm)
 //  Immer:              Legs, Sieger, Average (wird beim Spiel angezeigt),
 //                      Missed Doubles (Checkout-Quote), 100+ und 140+ (t100, t140),
 //                      High Finish, kürzestes Leg und 180er (Bonuswerte des Tages
@@ -14,7 +16,7 @@
 // =====================================================================
 import { clean } from "../kern/hilfen.js";
 import { cleanupDay } from "../auswertung/spieltag.js";
-import { replay, summary, isStandard } from "./spiel.js";
+import { replay, summary, isStandard, hasSets } from "./spiel.js";
 
 // Hat das Spiel im Spieltag schon ein Ergebnis?
 export function hasResult(day, matchId) {
@@ -30,9 +32,10 @@ export function applyToDay(day, matchId, m) {
   if (m.players.some(function (n) { return players.indexOf(n) < 0; })) return "Die Spieler passen nicht mehr zu diesem Spieltag.";
 
   const standard = isStandard(m.format);
+  const sets = hasSets(m.format);
   const sum = summary(m);
   const res = {};
-  sum.forEach(function (p) { res[p.name] = p.legs; });
+  sum.forEach(function (p) { res[p.name] = sets ? p.sets : p.legs; });
   day.ergebnisse = day.ergebnisse || {};
   day.sieger = day.sieger || {};
   day.ergebnisse[matchId] = res;
@@ -54,6 +57,10 @@ export function applyToDay(day, matchId, m) {
     if (p.n171) st.n171 = p.n171;   // 171–179: Statistik wie 180, aber kein Bonus
     // Double In: Darts aufs Doppel (inTry), reingekommen (inHit)
     if (m.format.ein === "double" && p.inTry) { st.inTry = p.inTry; st.inHit = p.inHit; }
+    if (sets) {
+      st.sa = p.setAvg.map(function (v) { return v === null ? null : Math.round(v * 100) / 100; });
+      if (m.format.aus !== "single") st.sm = p.setMiss;
+    }
     if (Object.keys(st).length) stats[p.name] = st;
   });
   if (Object.keys(stats).length) {
@@ -63,7 +70,11 @@ export function applyToDay(day, matchId, m) {
 
   // Legverlauf: [Sieger, Darts, Checkout] je Leg
   day.verlauf = day.verlauf || {};
-  day.verlauf[matchId] = s.legList.map(function (leg) { return [m.players[leg.winner], leg.darts, leg.checkout]; });
+  day.verlauf[matchId] = s.legList.map(function (leg) {
+    const x = [m.players[leg.winner], leg.darts, leg.checkout];
+    if (leg.set) x.push(leg.set);
+    return x;
+  });
 
   // Bonuswerte des Spieltags: Bestwerte behalten, 180er dazuzählen
   sum.forEach(function (p) {
@@ -88,7 +99,9 @@ export function resultText(label, m) {
   const s = replay(m);
   const sum = summary(m);
   const standard = isStandard(m.format);
-  const lines = [label + ": " + sum[0].name + " " + sum[0].legs + ":" + sum[1].legs + " " + sum[1].name];
+  const sets = hasSets(m.format);
+  const lines = [label + ": " + sum[0].name + " " + (sets ? sum[0].sets + ":" + sum[1].sets + " Sets (" +
+    s.setList.map(function (x) { return x.legs[0] + ":" + x.legs[1]; }).join(", ") + ") " : sum[0].legs + ":" + sum[1].legs + " ") + sum[1].name];
   sum.forEach(function (p) {
     const parts = [];
     if (p.avg !== null) parts.push("Ø " + p.avg.toFixed(2).replace(".", ","));

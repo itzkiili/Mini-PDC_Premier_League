@@ -27,8 +27,9 @@ export function addMatchStats(acc, mt, name, standard) {
     acc.avgSum += avg; acc.avgN++;
     if (acc.bestAvg === null || avg > acc.bestAvg) acc.bestAvg = avg;
   }
-  if (miss !== null && mt.score) {
-    const mine = mt.a.name === name ? mt.score.a : mt.score.b;
+  const legs = mt.isSets ? mt.legScore : mt.score;
+  if (miss !== null && legs) {
+    const mine = mt.a.name === name ? legs.a : legs.b;
     acc.coHit += mine; acc.coMiss += miss;
   }
   const f9 = special ? null : toNum(ps.f9), t100 = toNum(ps.t100), t140 = toNum(ps.t140);
@@ -56,6 +57,7 @@ export function computeStandings(resolved) {
     return stats[name];
   }
   resolved.forEach(function (d) {
+    if (d.finals) return;   // Finals zählen nicht für die Tabelle
     d.players.forEach(function (p) {
       if (!p) return;
       const s = stat(p);

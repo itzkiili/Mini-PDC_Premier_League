@@ -66,6 +66,18 @@ export function bonusCfg(liga) {
   return { checkout: n(b.checkout, 1), leg: n(b.leg, 1), je180: n(b.je180, 1) };
 }
 
+// Name eines Spieltags: „Spieltag 3“ oder „Finals“ (kurz: „ST 3“)
+export function dayName(nr, short) {
+  const d = state.days.filter(function (x) { return Number(x.nr) === Number(nr); })[0];
+  if (d && d.finals) return "Finals";
+  return (short ? "ST " : "Spieltag ") + nr;
+}
+
+// Gibt es schon die Finals (Saison beendet)?
+export function finalsDay() {
+  return state.days.filter(function (d) { return d.finals; })[0] || null;
+}
+
 // Name der angezeigten Saison
 export function currentSeasonLabel() {
   return state.archiveView ? state.archiveView.name : (state.liga.name || "Aktuelle Saison");
