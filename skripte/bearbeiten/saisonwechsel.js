@@ -67,7 +67,7 @@ export function openSeasonEnd() {
       el("h2", { text: "Saison abschließen" }),
       closeButton(dlg),
     ]),
-    el("p", { text: "Die laufende Saison (" + state.days.length + " Spieltage, davon " + played + " abgeschlossen) wird archiviert und bleibt über die Saisonauswahl abrufbar. Danach beginnt eine leere neue Saison mit denselben Punkte-, Bonus- und Modusregeln." }),
+    el("p", { text: "Die laufende Saison (" + state.days.length + " Spieltage, davon " + played + " abgeschlossen) wird archiviert und bleibt über die Saisonauswahl abrufbar. Danach beginnt eine leere neue Saison mit denselben Punkte-, Bonus-, Streich- und Modusregeln." }),
     el("label", { class: "field" }, [document.createTextNode("Name der abgeschlossenen Saison"), oldIn]),
     el("label", { class: "field" }, [document.createTextNode("Kürzel (wird Dateiname und Link, z. B. 2026-27)"), idIn]),
     el("label", { class: "field" }, [document.createTextNode("Name der neuen Saison"), newIn]),
@@ -113,6 +113,7 @@ async function closeSeason(oldName, id, newName, msg) {
     if (Array.isArray(state.liga.punkteKlein)) newLiga.punkteKlein = state.liga.punkteKlein.slice();
     if (state.liga.bonus) newLiga.bonus = clone(state.liga.bonus);
     if (state.liga.modus) newLiga.modus = clone(state.liga.modus);
+    if (state.liga.streichen) newLiga.streichen = state.liga.streichen;
     state.archives[id] = clone(state.days);
     state.archiveTipps[id] = clone(state.liga.tippspiele || []);
     state.liga = newLiga;

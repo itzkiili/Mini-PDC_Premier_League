@@ -111,6 +111,11 @@ function ligaLines(liga, days) {
   const bc = bonusCfg(liga);
   out.push("  // Bonuspunkte: höchstes Checkout und kürzestes Leg je Spieltag, jede 180");
   out.push("  bonus: { checkout: " + bc.checkout + ", leg: " + bc.leg + ", je180: " + bc.je180 + " },");
+  const streich = Number(liga.streichen);
+  if (Number.isInteger(streich) && streich > 0) {
+    out.push("  // Streichergebnisse: so viele schlechteste Spieltage (Platzierungspunkte, Fehltag = 0) zählen nicht");
+    out.push("  streichen: " + streich + ",");
+  }
   const modus = modusValue(liga.modus);
   if (modus) {
     out.push("  // Spielmodus der Saison (siehe oben); fehlt er, gilt 501 Double Out, Best of 3, Finale Best of 5");

@@ -370,6 +370,44 @@ eq("Spezial: High Finish und kürzestes Leg (nur Bonus)", day.bonus, { Anna: { c
   eq("Ohne Sets: Format unverändert", mod.matchFormat({}, {}, "VF1"), { start: 501, ein: "single", aus: "double", legsToWin: 2 });
 }
 
+// ---------- Streichergebnisse ----------
+{
+  const z = await import("../skripte/kern/zustand.js");
+  const { streichAnzahl } = await import("../skripte/auswertung/tabelle.js");
+  const altLiga = z.state.liga;
+  const tag = function (nr, spieler, sieger, bonus) { return { nr: nr, spieler: spieler, sieger: sieger, bonus: bonus || {} }; };
+  // 5 Spieler: Dreiergruppen; Platz 1 = 15, Platz 2 = 13 … (Standard-Punkte)
+  const P5 = ["Anna", "Ben", "Carl", "Dora", "Emil"];
+  const voll = function (nr, order, bonus) {
+    // VF1: A-B, VF2: C-D, VF3: E-frei; order = Sieger der Spiele, damit die Plätze eindeutig sind
+    return tag(nr, order.spieler, order.sieger, bonus);
+  };
+  const s1 = { spieler: P5, sieger: { VF1: "Anna", VF2: "Carl", G1: "Anna", G2: "Carl", G3: "Anna", V1: "Ben", V2: "Dora", V3: "Ben" } };
+  const s2 = { spieler: ["Ben", "Anna", "Carl", "Dora", "Emil"], sieger: { VF1: "Ben", VF2: "Carl", G1: "Ben", G2: "Carl", G3: "Ben", V1: "Anna", V2: "Dora", V3: "Anna" } };
+  const s3 = { spieler: ["Ben", "Carl", "Dora", "Emil", "Finn"], sieger: { VF1: "Ben", VF2: "Dora", G1: "Ben", G2: "Dora", G3: "Ben", V1: "Carl" } };
+  const days = [voll(1, s1, { Anna: { n180: 2 } }), voll(2, s2), voll(3, s3)];
+  z.state.liga = { name: "T", punkte: [15, 13, 11, 9, 9, 7, 6, 5], punkteKlein: [15, 13, 11, 9, 7, 6] };
+  const ohne = computeStandings(days.map(function (d) { return resolveDay(d, []); })).rows;
+  z.state.liga.streichen = 1;
+  const res = days.map(function (d) { return resolveDay(d, []); });
+  eq("Streichen: Testtage abgeschlossen", res.map(function (d) { return d.complete; }), [true, true, true]);
+  const mit = computeStandings(res).rows;
+  const row = function (rows, n) { return rows.filter(function (r) { return r.name === n; })[0]; };
+  eq("Streichen: Anzahl", [streichAnzahl({}), streichAnzahl({ streichen: 2 }), streichAnzahl({ streichen: "x" })], [0, 2, 0]);
+  eq("Streichen: Anna fehlt an ST 3 → Fehltag gestrichen, Bonus bleibt",
+    [row(mit, "Anna").points, row(ohne, "Anna").points, row(mit, "Anna").struck], [row(ohne, "Anna").points, row(ohne, "Anna").points, [{ nr: 3, points: 0, absent: true }]]);
+  const ben = row(mit, "Ben");
+  eq("Streichen: Ben schlechtester Tag", [ben.struck.length, ben.struck[0].nr, ben.rawPoints - ben.points], [1, 1, ben.struck[0].points]);
+  eq("Streichen: Summe", mit.every(function (r) { return r.rawPoints - r.points === r.struck.reduce(function (s, x) { return s + x.points; }, 0); }), true);
+  // Nicht mehr abgeschlossene Spieltage als Streicher: nichts streichen
+  z.state.liga.streichen = 3;
+  eq("Streichen: zu wenige Spieltage", computeStandings(res).rows.every(function (r) { return !r.struck.length; }), true);
+  // Datei
+  z.state.liga.streichen = 1;
+  eq("Streichen: Datei", parseDataFile(serialize(z.state.liga, [])).liga.streichen, 1);
+  z.state.liga = altLiga;
+}
+
 // ---------- Saisonrückblick (mit den echten Daten) ----------
 {
   const fs = await import("node:fs");

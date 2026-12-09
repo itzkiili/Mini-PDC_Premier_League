@@ -56,6 +56,8 @@ const LIGA = {
   punkteKlein: [15, 13, 11, 9, 7, 6],
   // Bonuspunkte: höchstes Checkout und kürzestes Leg je Spieltag, jede 180
   bonus: { checkout: 1, leg: 1, je180: 1 },
+  // Streichergebnisse: so viele schlechteste Spieltage (Platzierungspunkte, Fehltag = 0) zählen nicht
+  streichen: 1,
   // Tippspiele: tipps = Punkte im Tippspiel, punkte = bekommt nur der Gewinner (Spalte „Tipp“)
   tippspiele: [
     { name: "Tippspiel Grand Slam", datum: "16.11.2026", tipps: { "Philipp": 16, "Kilian": 8, "Johannes": 14, "Leon": 14, "Ben": 12, "Andres": 12, "Tom": 12 }, punkte: 5 },

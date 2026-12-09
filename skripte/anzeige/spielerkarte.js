@@ -37,11 +37,12 @@ export function openPlayer(name) {
       closeButton(dlg),
     ]),
     st.days ? el("button", { type: "button", class: "btn rc-open", text: "🎞 Saisonrückblick", onclick: function () { openRecap(name); } }) : null,
-    statTiles(st),
+    statTiles(st, row),
     factList(st),
     achievementsSection(name),
     el("h3", { text: "Platzierungen" }),
-    sparkline(st.history),
+    sparkline(st.history, row && row.struck),
+    struckNote(row),
     el("h3", { text: "Bilanz gegen Gegner" }),
     opponentTable(name, st),
     allPlayerNames().length > 1 ? el("div", { class: "cmp-switch" }, [
@@ -61,11 +62,15 @@ function tile(label, value, sub) {
   ]);
 }
 
-function statTiles(st) {
+function statTiles(st, row) {
   const diff = st.lw - st.ll;
   const doubles = st.coHit + st.coMiss;
+  // Punkte wie in der Tabelle (nach Streichergebnissen)
+  const struck = row && row.struck && row.struck.length ? row.struck : null;
+  const struckPts = struck ? struck.reduce(function (s, x) { return s + x.points; }, 0) : 0;
   return el("div", { class: "tiles" }, [
-    tile("Punkte", String(st.points), st.days + (st.days === 1 ? " Spieltag" : " Spieltage")),
+    tile("Punkte", String(row ? row.points : st.points), st.days + (st.days === 1 ? " Spieltag" : " Spieltage") +
+      (struck ? " · " + (struckPts ? "−" + struckPts + " gestrichen" : "Streicher: Fehltag") : "")),
     tile("Beste Platzierung", st.best ? st.best + "." : "–", st.best ? st.bestCount + "×" : null),
     tile("Spiele", st.w + "–" + st.l, "Siegquote " + pct(st.w, st.w + st.l)),
     tile("Legs", st.legGames ? st.lw + ":" + st.ll : "–", st.legGames ? (diff > 0 ? "+" : "") + diff + " · " + pct(st.lw, st.lw + st.ll) : "noch keine Legs"),
@@ -152,7 +157,17 @@ export function svgText(attrs, text) {
   return t;
 }
 
-function sparkline(history) {
+// Welche Spieltage sind gestrichen? (unter dem Platzierungsverlauf)
+function struckNote(row) {
+  if (!row || !row.struck || !row.struck.length) return null;
+  return el("p", { class: "note struck-note", text: (row.struck.length === 1 ? "Streichergebnis: " : "Streichergebnisse: ") +
+    row.struck.map(function (x) {
+      return "Spieltag " + x.nr + " (" + (x.absent ? "nicht dabei" : x.points + " P.") + ")";
+    }).join(", ") + ". Zählt nicht für die Tabelle; Bonuspunkte bleiben." });
+}
+
+function sparkline(history, struck) {
+  const struckNr = (struck || []).map(function (x) { return Number(x.nr); });
   const pts = history.filter(function (h) { return h.place !== null; });
   if (pts.length === 0) return el("p", { class: "note", text: "Noch keine abgeschlossene Platzierung." });
   const maxPlace = Math.max(8, Math.max.apply(null, pts.map(function (p) { return p.place; })));
@@ -167,7 +182,8 @@ function sparkline(history) {
   history.forEach(function (h, i) {
     g.push(svgText({ x: f.x(i), y: CHART.H - 4, class: "axis", "text-anchor": "middle" }, "ST " + h.nr));
     if (h.place === null) return;
-    g.push(svg("circle", { cx: f.x(i), cy: f.y(h.place), r: 4.5, class: "dot" + (h.place === 1 ? " gold" : "") }));
+    const off = struckNr.indexOf(Number(h.nr)) >= 0;
+    g.push(svg("circle", { cx: f.x(i), cy: f.y(h.place), r: 4.5, class: "dot" + (h.place === 1 ? " gold" : "") + (off ? " struck" : "") }));
     g.push(svgText({ x: f.x(i), y: f.y(h.place) - 9, class: "val", "text-anchor": "middle" }, h.place + "."));
   });
   return svg("svg", { viewBox: "0 0 " + CHART.W + " " + CHART.H, class: "spark", role: "img",

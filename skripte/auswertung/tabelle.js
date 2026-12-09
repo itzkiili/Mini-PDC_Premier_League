@@ -6,6 +6,12 @@ import { clean, toNum } from "../kern/hilfen.js";
 import { state } from "../kern/zustand.js";
 import { tippList, tippPoints } from "./tippspiel.js";
 
+// Anzahl Streichergebnisse der Saison (0 = keine)
+export function streichAnzahl(liga) {
+  const n = Number(liga && liga.streichen);
+  return Number.isInteger(n) && n > 0 && n <= 10 ? n : 0;
+}
+
 // Zähler für Average und Checkout-Quote an ein Objekt anhängen
 // f9Sum/f9N: First-9-Average je Spiel; t100/t140: Aufnahmen; tN: Spiele mit gezählten Aufnahmen (Live-Zähler)
 export function newAcc(o) {
@@ -45,6 +51,11 @@ export function addMatchStats(acc, mt, name, standard) {
 //  Ergebnis: { rows, openTies }
 //    rows      sortierte Zeilen mit rank, points, wins, lw/ll, …
 //    openTies  Gleichstände, die nur ein Stechen auflösen kann
+//  Streichergebnisse (LIGA.streichen, Standard 0): je Spieler fallen die
+//  schlechtesten Platzierungspunkte abgeschlossener Spieltage weg; wer nicht
+//  dabei war, hat dort 0. Bonus und Tippspiele bleiben immer. Gestrichen wird
+//  erst, wenn mehr Spieltage abgeschlossen sind, als gestrichen werden.
+//    row.struck = [{ nr, points, absent }], row.rawPoints = Punkte ohne Streichen
 //  Sortierung: Punkte, dann bei Gleichstand:
 //    1. direkter Vergleich (wenn jeder gegen jeden gespielt hat)
 //    2. Legdifferenz  3. gewonnene Spieltage  4. Entscheidungsleg/Stechen
@@ -56,8 +67,10 @@ export function computeStandings(resolved) {
     if (!stats[name]) stats[name] = newAcc({ name: name, days: 0, wins: 0, seconds: 0, points: 0, bonus: 0, tipp: 0, lw: 0, ll: 0, legs: false });
     return stats[name];
   }
+  const done = [];   // abgeschlossene Spieltage (für Streichergebnisse)
   resolved.forEach(function (d) {
     if (d.finals) return;   // Finals zählen nicht für die Tabelle
+    if (d.complete && d.count) done.push(d);
     d.players.forEach(function (p) {
       if (!p) return;
       const s = stat(p);
@@ -85,9 +98,29 @@ export function computeStandings(resolved) {
       h2h[mt.winner][mt.loser] = (h2h[mt.winner][mt.loser] || 0) + 1;
     });
   });
+  // Streichergebnisse: schlechteste Platzierungspunkte abgeschlossener Spieltage
+  const nStreich = streichAnzahl(state.liga);
+  Object.keys(stats).forEach(function (n) {
+    const s = stats[n];
+    s.rawPoints = s.points; s.struck = [];
+    if (!nStreich || done.length <= nStreich) return;
+    const list = done.map(function (d, k) {
+      const pl = d.places.filter(function (p) { return p.name === n; })[0];
+      return { nr: d.nr != null ? d.nr : k + 1, points: pl ? pl.points : 0, absent: d.players.indexOf(n) < 0, k: k };
+    });
+    // schlechteste zuerst; bei gleichen Punkten der frühere Spieltag
+    list.sort(function (a, b) { return a.points - b.points || a.k - b.k; });
+    s.struck = list.slice(0, nStreich).map(function (x) { return { nr: x.nr, points: x.points, absent: x.absent }; })
+      .sort(function (a, b) { return a.nr - b.nr; });
+    s.struck.forEach(function (x) { s.points -= x.points; });
+  });
   // Tippspiele: Punkte zählen mit, aber nicht als Bonus
   const tipp = tippPoints(tippList(state.liga));
-  Object.keys(tipp).forEach(function (n) { const s = stat(n); s.tipp += tipp[n]; s.points += tipp[n]; });
+  Object.keys(tipp).forEach(function (n) {
+    const s = stat(n); s.tipp += tipp[n]; s.points += tipp[n];
+    if (s.rawPoints === undefined) { s.rawPoints = 0; s.struck = []; }
+    s.rawPoints += tipp[n];
+  });
   function h2hWins(x, y) { return (h2h[x] && h2h[x][y]) || 0; }
   const tableStechen = (Array.isArray(state.liga.stechen) ? state.liga.stechen : []).map(clean).filter(Boolean);
 
