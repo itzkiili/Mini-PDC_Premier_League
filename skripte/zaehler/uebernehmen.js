@@ -1,8 +1,7 @@
 // =====================================================================
 //  Ergebnis des Zählers in den Spieltag schreiben
 //
-//  Mit Sets (Finals):  in ergebnisse die Sets, im Verlauf die Nummer des Sets,
-//                      je Set Average (sa) und Missed Doubles (sm)
+//  Mit Sets (Finals):  in ergebnisse die Sets, im Verlauf die Nummer des Sets
 //  Immer:              Legs, Sieger, Average (wird beim Spiel angezeigt),
 //                      Missed Doubles (Checkout-Quote), 100+ und 140+ (t100, t140),
 //                      High Finish, kürzestes Leg und 180er (Bonuswerte des Tages
@@ -57,10 +56,6 @@ export function applyToDay(day, matchId, m) {
     if (p.n171) st.n171 = p.n171;   // 171–179: Statistik wie 180, aber kein Bonus
     // Double In: Darts aufs Doppel (inTry), reingekommen (inHit)
     if (m.format.ein === "double" && p.inTry) { st.inTry = p.inTry; st.inHit = p.inHit; }
-    if (sets) {
-      st.sa = p.setAvg.map(function (v) { return v === null ? null : Math.round(v * 100) / 100; });
-      if (m.format.aus !== "single") st.sm = p.setMiss;
-    }
     if (Object.keys(st).length) stats[p.name] = st;
   });
   if (Object.keys(stats).length) {

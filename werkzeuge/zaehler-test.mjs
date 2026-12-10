@@ -339,8 +339,7 @@ eq("Spezial: High Finish und kürzestes Leg (nur Bonus)", day.bonus, { Anna: { c
   eq("Sets: Anwurf wechselt je Leg und je Set", starters, [0, 1, 0, 1, 0, 0, 1]);
   eq("Sets: Set-Nummer im Legverlauf", s.legList.map(function (l) { return l.set; }), [1, 1, 1, 2, 2, 3, 3]);
   const sum = summary(m);
-  eq("Sets: Summary", [sum[0].sets, sum[1].sets, sum[0].setAvg.length, sum[0].setMiss], [2, 1, 3, [0, 0, 0]]);
-  eq("Sets: Average je Set", sum[0].setAvg.map(function (v) { return Math.round(v); }), [55, 0, 76]);
+  eq("Sets: Summary", [sum[0].sets, sum[1].sets, "setAvg" in sum[0]], [2, 1, false]);
   // Ohne Sets: Legverlauf wie bisher ohne Set-Nummer
   const m2 = newMatch(["Anna", "Ben"], 0, { start: 101, ein: "single", aus: "double", legsToWin: 1 });
   addVisit(m2, 61, false, 3, 0); addVisit(m2, 0, false, 3, 0); addVisit(m2, 40, false, 1, 1);
@@ -352,15 +351,26 @@ eq("Spezial: High Finish und kürzestes Leg (nur Bonus)", day.bonus, { Anna: { c
   eq("Finals: übernehmen", applyToDay(day, "VF1", m), null);
   eq("Finals: Sets als Ergebnis", day.ergebnisse.VF1, { Anna: 2, Ben: 1 });
   eq("Finals: Verlauf mit Set", day.verlauf.VF1[3], ["Ben", 4, 40, 2]);
-  eq("Finals: Average je Set", day.statistik.VF1.Anna.sa.length, 3);
+  eq("Finals: keine Werte je Set", "sa" in day.statistik.VF1.Anna || "sm" in day.statistik.VF1.Anna, false);
   const r = resolveDay(day, []);
   const mt = r.matches.VF1;
   eq("Finals: Auswertung", [r.finals, mt.isSets, mt.score, mt.legScore, mt.saetze.length, mt.winner], [true, true, { a: 2, b: 1 }, { a: 4, b: 3 }, 3, "Anna"]);
   eq("Finals: keine Tabellenpunkte", computeStandings([r]).rows.length, 0);
   // Speichern und wieder laden
   const back = parseDataFile(serialize({ name: "T" }, [day])).tage[0];
-  eq("Finals: Datei", [back.finals, back.modus, back.verlauf.VF1[3], back.statistik.VF1.Anna.sa.length],
-    [true, { sets: 2, setsFinale: 3, legsSet: 2 }, ["Ben", 4, 40, 2], 3]);
+  eq("Finals: Datei", [back.finals, back.modus, back.verlauf.VF1[3]],
+    [true, { sets: 2, setsFinale: 3, legsSet: 2 }, ["Ben", 4, 40, 2]]);
+  // Rahmen ums Profilbild: erst mit entschiedenem Finale
+  const z2 = await import("../skripte/kern/zustand.js");
+  const { finalsPodium } = await import("../skripte/auswertung/statistik.js");
+  const altRes = z2.state.resolved;
+  z2.state.resolved = [resolveDay(day, [])];
+  eq("Rahmen: Finals laufen noch", finalsPodium(), {});
+  Object.assign(day.sieger, { VF2: "Carl", VF3: "Emil", VF4: "Gabi", HF1: "Anna", HF2: "Emil", Finale: "Emil", P3: "Carl" });
+  z2.state.resolved = [resolveDay(day, [])];
+  const pod = finalsPodium();
+  eq("Rahmen: Platz 1–3", [pod.Emil.place, pod.Anna.place, pod.Carl.place, Object.keys(pod).length], [1, 2, 3, 3]);
+  z2.state.resolved = altRes;
   // Modus: Sets für Finale länger
   const mod = await import("../skripte/auswertung/modus.js");
   const dm = mod.dayModus(day, {});

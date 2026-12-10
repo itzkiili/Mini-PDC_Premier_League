@@ -55,8 +55,7 @@ export function isStandard(format) {
 function emptyStats() {
   return { points: 0, darts: 0, n180: 0, n171: 0, t100: 0, t140: 0, f9Points: 0, f9Darts: 0,
     hiCo: null, bestLeg: null, doubles: 0, checkouts: 0, visits: [],
-    inTry: 0, inHit: 0,   // Double In: Darts aufs Doppel, reingekommen
-    sets: [] };           // je Set: { points, darts, doubles, checkouts }
+    inTry: 0, inHit: 0 };   // Double In: Darts aufs Doppel, reingekommen
 }
 
 // Mit Sets? (setsToWin >= 1)
@@ -95,10 +94,6 @@ export function replay(m) {
   m.events.forEach(function (e) {
     const p = s.turn;
     const st = s.stats[p];
-    // Werte je Set (für den Spielbericht)
-    const ss = sets ? (st.sets[s.set] || (st.sets[s.set] = { points: 0, darts: 0, doubles: 0, checkouts: 0 })) : null;
-    if (sets && !s.stats[1 - p].sets[s.set]) s.stats[1 - p].sets[s.set] = { points: 0, darts: 0, doubles: 0, checkouts: 0 };
-    if (ss) { ss.darts += e.darts; ss.doubles += e.doubles || 0; if (!e.bust) ss.points += e.score; }
     // First 9: Punkte und Darts der ersten neun Darts jedes Legs
     const before = s.legDarts[p];
     if (before < 9) {
@@ -126,7 +121,6 @@ export function replay(m) {
     if (!e.bust && s.rest[p] === 0) {
       // Leg gewonnen
       st.checkouts++;
-      if (ss) ss.checkouts++;
       if (st.hiCo === null || e.score > st.hiCo) st.hiCo = e.score;
       if (st.bestLeg === null || s.legDarts[p] < st.bestLeg) st.bestLeg = s.legDarts[p];
       s.legs[p]++;
@@ -233,10 +227,7 @@ export function summary(m) {
       // Double In: Darts aufs Doppel, Treffer
       inTry: st.inTry,
       inHit: st.inHit,
-      // Sets: gewonnene Sets, Average und Missed Doubles je Set
-      sets: s.sets[i],
-      setAvg: st.sets.map(function (x) { return x && x.darts ? x.points / x.darts * 3 : null; }),
-      setMiss: st.sets.map(function (x) { return x ? Math.max(0, x.doubles - x.checkouts) : null; }),
+      sets: s.sets[i],   // gewonnene Sets (Spiele mit Sets)
     };
   });
 }

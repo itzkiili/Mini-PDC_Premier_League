@@ -12,7 +12,6 @@ import { toNum } from "../kern/hilfen.js";
 import { modusText } from "../auswertung/modus.js";
 import { profileAvatar } from "./profil.js";
 import { openCompare } from "./vergleich.js";
-import { setTable } from "../zaehler/anzeige.js";
 
 function dec(v) { return v.toFixed(2).replace(".", ","); }
 
@@ -116,17 +115,6 @@ export function openMatchReport(info) {
   });
   const legs = legTiles.length ? el("div", { class: "zl-legs" }, legTiles) : null;
 
-  // Satzverlauf: Legs, Average und Missed Doubles je Set
-  let sets = null;
-  if (mt.isSets && mt.saetze) {
-    const aFirst = pa.name === mt.a.name;
-    const arr = function (p, k) { return Array.isArray(p.ps[k]) ? p.ps[k] : []; };
-    sets = setTable([pa.name, pb.name], mt.saetze.map(function (x, k) {
-      return { a: aFirst ? x.a : x.b, b: aFirst ? x.b : x.a,
-        avgA: toNum(arr(pa, "sa")[k]), avgB: toNum(arr(pb, "sa")[k]),
-        missA: toNum(arr(pa, "sm")[k]), missB: toNum(arr(pb, "sm")[k]) };
-    }));
-  }
 
   // Werte nebeneinander; Zeilen ohne Werte fallen weg
   const rows = ROWS.map(function (row) {
@@ -152,7 +140,6 @@ export function openMatchReport(info) {
     head,
     hero,
     legs,
-    sets,
     table,
     notes.length ? el("p", { class: "note mr-note", text: notes.join(" ") }) : null,
     el("div", { class: "mr-actions" }, [

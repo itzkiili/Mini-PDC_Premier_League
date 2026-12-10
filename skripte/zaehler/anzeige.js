@@ -69,28 +69,6 @@ export function legBanner(m, s) {
   return { title: "Leg an " + m.players[leg.winner], text: info + " · " + s.legs[0] + ":" + s.legs[1] + (hasSets(m.format) ? " im Set " + (s.set + 1) : "") };
 }
 
-// Satzverlauf: je Set Legs, Average und Missed Doubles beider Spieler
-// names: [links, rechts]; sets: [{ a, b, avgA, avgB, missA, missB }] (Werte aus Sicht links/rechts)
-export function setTable(names, sets) {
-  const f = function (v) { return v === null || v === undefined ? "–" : Number(v).toFixed(1).replace(".", ","); };
-  const n = function (v) { return v === null || v === undefined ? "–" : String(v); };
-  return el("div", { class: "zl-sets" }, [
-    el("div", { class: "zl-set head" }, [el("span", { text: "Set" }), el("b", { text: names[0] }), el("span"), el("b", { text: names[1] })]),
-  ].concat(sets.map(function (x, k) {
-    const winA = x.a > x.b, winB = x.b > x.a;
-    return el("div", { class: "zl-set" }, [
-      el("span", { class: "zl-set-nr", text: String(k + 1) }),
-      el("span", { class: "zl-set-side" + (winA ? " win" : "") }, [
-        el("b", { text: n(x.a) }), el("span", { text: "Ø " + f(x.avgA) + (x.missA !== null && x.missA !== undefined ? " · " + x.missA + " miss" : "") }),
-      ]),
-      el("span", { class: "sep", text: ":" }),
-      el("span", { class: "zl-set-side" + (winB ? " win" : "") }, [
-        el("b", { text: n(x.b) }), el("span", { text: "Ø " + f(x.avgB) + (x.missB !== null && x.missB !== undefined ? " · " + x.missB + " miss" : "") }),
-      ]),
-    ]);
-  })));
-}
-
 // Legs der Reihe nach, mit Sets je Set eine Überschrift; w = Sieger (hervorheben) oder null
 export function legTiles(m, s, w) {
   const out = [];
@@ -633,10 +611,6 @@ function doneView(s) {
   return el("div", { class: "zl-done" }, [
     hero,
     legs,
-    setsMode ? setTable([pa.name, pb.name], s.setList.map(function (x, k) {
-      return { a: x.legs[w], b: x.legs[l], avgA: pa.setAvg[k], avgB: pb.setAvg[k],
-        missA: m.format.aus !== "single" ? pa.setMiss[k] : null, missB: m.format.aus !== "single" ? pb.setMiss[k] : null };
-    })) : null,
     table,
     notes.length ? el("p", { class: "zl-hint", text: notes.join(" ") }) : null,
     msgEl,
