@@ -64,8 +64,8 @@ const HEADER = [
   "//  wie ein Spieltag mit 8 Spielern, Paarungen aus der Abschlusstabelle",
   "//  (A–H = Platz 1, 8, 4, 5, 2, 7, 3, 6), meist mit Sets. Zählen für Elo und",
   "//  Spielerstatistik, aber nicht für die Tabelle. Mit Sets stehen in ergebnisse",
-  "//  die Sets und im verlauf zusätzlich die Nummer des Sets [Sieger, Darts,",
-  "//  Checkout, Set].",
+  "//  die Sets, im verlauf zusätzlich die Nummer des Sets [Sieger, Darts,",
+  "//  Checkout, Set] und in statistik je Set Average (sa) und Missed Doubles (sm).",
   "//",
   "//  Namen immer genau gleich schreiben (z. B. immer \"Max\", nie \"max\").",
   "// =====================================================================",
@@ -202,6 +202,10 @@ function dayLines(day) {
       const f = [];
       ["avg", "miss", "f9", "t100", "t140", "co", "leg", "n180", "n171", "inTry", "inHit"].forEach(function (k) {
         if (toNum(ps[k]) !== null) f.push(k + ": " + toNum(ps[k]));
+      });
+      // je Set (Finals): Average (sa) und Missed Doubles (sm)
+      ["sa", "sm"].forEach(function (k) {
+        if (Array.isArray(ps[k]) && ps[k].length) f.push(k + ": [" + ps[k].map(function (v) { return toNum(v) !== null ? toNum(v) : "null"; }).join(", ") + "]");
       });
       return f.length ? q(n) + ": { " + f.join(", ") + " }" : null;
     }).filter(Boolean);
