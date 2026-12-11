@@ -361,6 +361,17 @@ eq("Spezial: High Finish und kürzestes Leg (nur Bonus)", day.bonus, { Anna: { c
   const back = parseDataFile(serialize({ name: "T" }, [day])).tage[0];
   eq("Finals: Datei", [back.finals, back.modus, back.verlauf.VF1[3], back.statistik.VF1.Anna.sa.length],
     [true, { sets: 2, setsFinale: 3, legsSet: 2 }, ["Ben", 4, 40, 2], 3]);
+  // Rahmen ums Profilbild: erst mit entschiedenem Finale
+  const z2 = await import("../skripte/kern/zustand.js");
+  const { finalsPodium } = await import("../skripte/auswertung/statistik.js");
+  const altRes = z2.state.resolved;
+  z2.state.resolved = [resolveDay(day, [])];
+  eq("Rahmen: Finals laufen noch", finalsPodium(), {});
+  Object.assign(day.sieger, { VF2: "Carl", VF3: "Emil", VF4: "Gabi", HF1: "Anna", HF2: "Emil", Finale: "Emil", P3: "Carl" });
+  z2.state.resolved = [resolveDay(day, [])];
+  const pod = finalsPodium();
+  eq("Rahmen: Platz 1–3", [pod.Emil.place, pod.Anna.place, pod.Carl.place, Object.keys(pod).length], [1, 2, 3, 3]);
+  z2.state.resolved = altRes;
   // Modus: Sets für Finale länger
   const mod = await import("../skripte/auswertung/modus.js");
   const dm = mod.dayModus(day, {});

@@ -7,6 +7,7 @@ import { PROFILE_IMG_DIR } from "../kern/konstanten.js";
 import { el, getDialog } from "../kern/dom.js";
 import { state, gh } from "../kern/zustand.js";
 import { profileEditor } from "../bearbeiten/profil-editor.js";
+import { finalsPodium } from "../auswertung/statistik.js";
 
 export function profileOf(name) { return state.profiles[name] || {}; }
 
@@ -25,11 +26,16 @@ export function initials(name) {
   return String(name).split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase();
 }
 
-// Rundes Bild (oder Initialen)
+const PODIUM_TEXT = ["", "Finals-Sieger", "Finalist", "Platz 3 der Finals"];
+
+// Rundes Bild (oder Initialen); Platz 1–3 der letzten Finals mit farbigem Rahmen
 export function profileAvatar(name) {
   const src = state.profilePreview[name] || safeImg(profileOf(name).bild);
-  if (src) return el("img", { class: "avatar", src: src, alt: "Bild von " + name });
-  return el("span", { class: "avatar initials", text: initials(name), "aria-hidden": "true" });
+  const pod = finalsPodium()[name];
+  const cls = pod ? " podium-" + pod.place : "";
+  const title = pod ? PODIUM_TEXT[pod.place] + (pod.season ? " " + pod.season : "") : null;
+  if (src) return el("img", { class: "avatar" + cls, src: src, alt: "Bild von " + name, title: title });
+  return el("span", { class: "avatar initials" + cls, text: initials(name), "aria-hidden": "true", title: title });
 }
 
 // ---------------------------------------------------------------------

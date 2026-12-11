@@ -22,6 +22,32 @@ export function earlierSeasons() {
 }
 
 // ---------------------------------------------------------------------
+//  Platz 1–3 der letzten gespielten Finals (bis zur angezeigten Saison):
+//  { Name: { place, season } } – für den Rahmen ums Profilbild.
+//  Gilt, sobald das Finale entschieden ist, bis zu den nächsten Finals.
+// ---------------------------------------------------------------------
+let podiumCache = null, podiumKey = null, podiumArch = -1;
+export function finalsPodium() {
+  const arch = Object.keys(state.archives).length;
+  if (podiumKey === state.resolved && podiumArch === arch && podiumCache) return podiumCache;
+  const fromDays = function (resolved, season) {
+    const f = resolved.filter(function (d) { return d.finals; })[0];
+    if (!f) return null;
+    const out = {};
+    f.places.forEach(function (p) { if (p.name && p.place <= 3) out[p.name] = { place: p.place, season: season }; });
+    // erst gültig, wenn der Sieger feststeht
+    return Object.keys(out).some(function (n) { return out[n].place === 1; }) ? out : null;
+  };
+  let res = fromDays(state.resolved || [], currentSeasonLabel());
+  if (!res) {
+    const earlier = earlierSeasons();
+    for (let i = earlier.length - 1; i >= 0 && !res; i--) res = fromDays(earlier[i].resolved, earlier[i].season.name);
+  }
+  podiumCache = res || {}; podiumKey = state.resolved; podiumArch = arch;
+  return podiumCache;
+}
+
+// ---------------------------------------------------------------------
 //  Alles für die Spielerkarte aus der angezeigten Saison
 // ---------------------------------------------------------------------
 export function playerStats(name) {
@@ -30,8 +56,6 @@ export function playerStats(name) {
     w: 0, l: 0, lw: 0, ll: 0, legGames: 0, dec: 0, decW: 0, nil: 0,
     bonus: 0, donePoints: 0, n180: 0, hiCo: null, bestLeg: null, coTops: 0, legTops: 0, days180: 0,
     history: [], results: [], opp: {}, tipp: 0, tippGames: 0, tippWins: 0,
-    // Finals am Saisonende: Platz und Sets
-    finals: null, sw: 0, sl: 0, setGames: 0, setAvgs: [],
   });
   // Tippspiele
   tippList(state.liga).forEach(function (t) {
@@ -43,8 +67,7 @@ export function playerStats(name) {
     if (d.players.indexOf(name) < 0) return;
     const fin = !!d.finals;   // Finals: keine Punkte, kein Spieltag, aber Spiele und Bestwerte zählen
     const pl = d.places.filter(function (p) { return p.name === name; })[0];
-    if (fin) st.finals = { place: pl ? pl.place : null, nr: d.nr };
-    else {
+    if (!fin) {
       st.days++;
       st.history.push({ nr: d.nr != null ? d.nr : idx + 1, place: pl ? pl.place : null });
     }
@@ -93,14 +116,6 @@ export function playerStats(name) {
         o.lw += mine; o.ll += theirs; o.legs = true;
         if (!mt.isSets && Math.abs(mine - theirs) === 1 && Math.min(mine, theirs) > 0) { st.dec++; if (mine > theirs) st.decW++; }
         if (won && theirs === 0) st.nil++;
-      }
-      // Sets (Finals)
-      if (mt.isSets && mt.score) {
-        st.sw += an === name ? mt.score.a : mt.score.b;
-        st.sl += an === name ? mt.score.b : mt.score.a;
-        st.setGames++;
-        const sa = mt.stats && mt.stats[name] && mt.stats[name].sa;
-        if (Array.isArray(sa)) sa.forEach(function (v) { if (toNum(v) !== null) st.setAvgs.push(toNum(v)); });
       }
     });
   });
