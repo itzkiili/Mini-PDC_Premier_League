@@ -74,7 +74,7 @@ const LIGA = {
   // Dieser Spieltag wird beim Öffnen der Seite angezeigt (weglassen = neuester)
   aktuell: 8,
   // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
-  stand: "2026-12-11T19:37:31.122Z",
+  stand: "2026-12-11T20:46:27.678Z",
 };
 
 const SPIELTAGE = [
@@ -482,6 +482,7 @@ const SPIELTAGE = [
       P7: "Jonas",
       P5: "Ben",
       P3: "Leon",
+      Finale: "Kilian",
     },
     ergebnisse: {
       VF1: { "Kilian": 2, "Jonas": 0 },
@@ -495,13 +496,14 @@ const SPIELTAGE = [
       P7: { "Jonas": 2, "Tom": 0 },
       P5: { "Ben": 2, "Philipp": 1 },
       P3: { "Leon": 2, "Andres": 0 },
+      Finale: { "Kilian": 3, "Johannes": 1 },
     },
     bonus: {
-      "Kilian": { co: 130, leg: 21 },
+      "Kilian": { co: 130, leg: 21, n180: 1 },
       "Jonas": { co: 64, leg: 34 },
       "Leon": { co: 100, leg: 26 },
       "Andres": { co: 97, leg: 23 },
-      "Johannes": { co: 32, leg: 28 },
+      "Johannes": { co: 50, leg: 27 },
       "Philipp": { co: 20, leg: 35 },
       "Ben": { co: 40, leg: 31 },
       "Tom": { co: 16, leg: 43 },
@@ -518,6 +520,7 @@ const SPIELTAGE = [
       P7: { "Jonas": { avg: 35.9, miss: 19, f9: 33.67, t100: 1, t140: 0, co: 64, leg: 35, sa: [36.86, 34.55], sm: [8, 11] }, "Tom": { avg: 34.26, miss: 15, f9: 33.33, t100: 1, t140: 0, co: 2, leg: 43, sa: [34.86, 33.39], sm: [12, 3] } },
       P5: { "Ben": { avg: 28.62, miss: 69, f9: 45.46, t100: 2, t140: 0, co: 40, leg: 33, sa: [30.67, 26.96, 29.01], sm: [13, 31, 25] }, "Philipp": { avg: 27.44, miss: 71, f9: 42.17, t100: 2, t140: 0, co: 16, leg: 35, sa: [26.47, 28.83, 26.65], sm: [6, 30, 35] } },
       P3: { "Leon": { avg: 37.65, miss: 33, f9: 50.07, t100: 1, t140: 1, co: 24, leg: 34, sa: [42.94, 34.76], sm: [8, 25] }, "Andres": { avg: 36.29, miss: 33, f9: 41.33, t100: 2, t140: 0, co: 20, leg: 35, sa: [40.22, 34.21], sm: [1, 32] } },
+      Finale: { "Kilian": { avg: 46.17, miss: 54, f9: 54.42, t100: 9, t140: 1, co: 112, leg: 22, n180: 1, sa: [47.26, 49.74, 37.58, 49.42], sm: [10, 5, 16, 23] }, "Johannes": { avg: 43.32, miss: 37, f9: 49.73, t100: 4, t140: 1, co: 50, leg: 27, sa: [47.58, 49.19, 32.96, 42.88], sm: [10, 4, 20, 3] } },
     },
     verlauf: {
       VF1: [["Kilian", 23, 14, 1], ["Kilian", 29, 80, 1], ["Kilian", 27, 130, 2], ["Jonas", 37, 40, 2], ["Kilian", 21, 100, 2]],
@@ -531,6 +534,7 @@ const SPIELTAGE = [
       P7: [["Jonas", 42, 60, 1], ["Tom", 43, 2, 1], ["Jonas", 35, 24, 1], ["Jonas", 42, 64, 2], ["Jonas", 45, 20, 2]],
       P5: [["Ben", 62, 16, 1], ["Ben", 36, 18, 1], ["Philipp", 70, 2, 2], ["Ben", 49, 2, 2], ["Philipp", 35, 16, 2], ["Ben", 53, 24, 3], ["Philipp", 68, 4, 3], ["Ben", 33, 40, 3]],
       P3: [["Leon", 36, 24, 1], ["Leon", 34, 4, 1], ["Leon", 43, 4, 2], ["Andres", 35, 20, 2], ["Leon", 49, 4, 2]],
+      Finale: [["Kilian", 29, 16, 1], ["Johannes", 32, 18, 1], ["Kilian", 34, 8, 1], ["Johannes", 27, 32, 2], ["Kilian", 27, 40, 2], ["Johannes", 32, 50, 2], ["Kilian", 28, 14, 3], ["Kilian", 52, 2, 3], ["Johannes", 44, 16, 4], ["Kilian", 22, 40, 4], ["Kilian", 27, 112, 4]],
     },
   },
 ];
