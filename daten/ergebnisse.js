@@ -67,6 +67,12 @@ const LIGA = {
   bonus: { checkout: 1, leg: 1, je180: 1 },
   // Streichergebnisse: so viele schlechteste Spieltage (Platzierungspunkte, Fehltag = 0) zählen nicht
   streichen: 1,
+  // Tippspiele: tipps = Punkte im Tippspiel, punkte = bekommt nur der Gewinner (Spalte „Tipp“)
+  tippspiele: [
+    { name: "Kicktipp Spieltag 1", datum: "11.12.2026", tipps: { "Philipp": 6, "Andres": 6, "Tom": 6, "Kilian": 4, "Johannes": 4, "Leon": 2, "Ben": 2 }, punkte: 3, kicktipp: 1 },
+  ],
+  // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
+  stand: "2026-12-11T21:16:50.805Z",
 };
 
 const SPIELTAGE = [
