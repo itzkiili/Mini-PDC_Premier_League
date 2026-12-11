@@ -31,6 +31,10 @@ const SPIELER = {
   },
   "Tom": {
     bild: "daten/bilder/tom.png",
+  },
+
+  "Andres": {
+    bild: "daten/bilder/andres.png",
   }
 
 };
