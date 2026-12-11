@@ -36,6 +36,7 @@
           "ein": { ".validate": "newData.isString()" },
           "aus": { ".validate": "newData.isString()" },
           "legsToWin": { ".validate": "newData.isNumber()" },
+          "setsToWin": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 7" },
           "$other": { ".validate": false }
         },
         "events": {
