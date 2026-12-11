@@ -5,7 +5,7 @@ import { openRecap } from "./rueckblick.js";
 import { el, svg, getDialog, openDialog, closeDialog, closeButton } from "../kern/dom.js";
 import { fmtAvg, pct } from "../kern/hilfen.js";
 import { state } from "../kern/zustand.js";
-import { playerStats } from "../auswertung/statistik.js";
+import { playerStats, careerStats } from "../auswertung/statistik.js";
 import { openCompare, compareSelect, allPlayerNames } from "./vergleich.js";
 import { achievementsSection } from "./erfolge.js";
 import { profileAvatar, profileInfo } from "./profil.js";
@@ -37,7 +37,7 @@ export function openPlayer(name) {
       closeButton(dlg),
     ]),
     st.days ? el("button", { type: "button", class: "btn rc-open", text: "🎞 Saisonrückblick", onclick: function () { openRecap(name); } }) : null,
-    statTiles(st, row),
+    statTiles(st, row, careerStats(name)),
     factList(st),
     achievementsSection(name),
     el("h3", { text: "Platzierungen" }),
@@ -62,7 +62,10 @@ function tile(label, value, sub) {
   ]);
 }
 
-function statTiles(st, row) {
+// Höchstes Finish, kürzestes Leg, 100+/140+, 180er und Entscheidungslegs:
+// groß über alle Saisons (c = careerStats), klein der Wert dieser Saison
+function statTiles(st, row, c) {
+  const multi = c.archived > 0;   // frühere Saisons zählen mit
   const diff = st.lw - st.ll;
   const doubles = st.coHit + st.coMiss;
   // Punkte wie in der Tabelle (nach Streichergebnissen)
@@ -74,16 +77,21 @@ function statTiles(st, row) {
     tile("Beste Platzierung", st.best ? st.best + "." : "–", st.best ? st.bestCount + "×" : null),
     tile("Spiele", st.w + "–" + st.l, "Siegquote " + pct(st.w, st.w + st.l)),
     tile("Legs", st.legGames ? st.lw + ":" + st.ll : "–", st.legGames ? (diff > 0 ? "+" : "") + diff + " · " + pct(st.lw, st.lw + st.ll) : "noch keine Legs"),
-    tile("Entscheidungslegs", st.dec ? st.decW + " von " + st.dec : "–", st.dec ? "gewonnen (" + pct(st.decW, st.dec) + ")" : "z. B. 3:2"),
+    tile("Entscheidungslegs", c.dec ? c.decW + " von " + c.dec : "–",
+      c.dec ? (multi ? "diese Saison: " + (st.dec ? st.decW + " von " + st.dec : "–") + " · alle Saisons" : "gewonnen (" + pct(c.decW, c.dec) + ")") : "z. B. 3:2"),
     tile("Average", st.avgN ? fmtAvg(st.avgSum / st.avgN) : "–", st.avgN ? "Bester: " + fmtAvg(st.bestAvg) : "noch nicht erfasst"),
     tile("First 9", st.f9N ? fmtAvg(st.f9Sum / st.f9N) : "–", st.f9N ? "Ø der ersten 9 Darts" : "nur mit Live-Zähler"),
-    tile("100+ / 140+", st.tN ? st.t100 + " / " + st.t140 : "–",
-      st.tN ? "in " + st.tN + (st.tN === 1 ? " gezähltem Spiel" : " gezählten Spielen") : "nur mit Live-Zähler"),
+    tile("100+ / 140+", c.tN ? c.t100 + " / " + c.t140 : "–",
+      c.tN ? (multi ? "diese Saison: " + (st.tN ? st.t100 + " / " + st.t140 : "–") + " · alle Saisons"
+        : "in " + c.tN + (c.tN === 1 ? " gezähltem Spiel" : " gezählten Spielen")) : "nur mit Live-Zähler"),
     tile("Checkout-Quote", doubles ? pct(st.coHit, doubles) : "–",
       doubles ? st.coHit + " von " + doubles + " Doppeln" : "noch nicht erfasst"),
-    tile("180er", String(st.n180 + st.n171), st.n171 ? "davon " + st.n171 + "× 171+" : st.n180 ? "an " + st.days180 + (st.days180 === 1 ? " Spieltag" : " Spieltagen") : "noch keine"),
-    tile("Höchstes Finish", st.hiCo ? String(st.hiCo) : "–", st.coTops ? st.coTops + "× Tagesbestwert" : (st.hiCo ? "Saison-Bestwert" : "noch nicht erfasst")),
-    tile("Kürzestes Leg", st.bestLeg ? st.bestLeg + " Darts" : "–", st.legTops ? st.legTops + "× Tagesbestwert" : (st.bestLeg ? "Saison-Bestwert" : "noch nicht erfasst")),
+    tile("180er", String(c.n180 + c.n171), multi ? "diese Saison: " + (st.n180 + st.n171) + " · alle Saisons"
+      : st.n171 ? "davon " + st.n171 + "× 171+" : st.n180 ? "an " + st.days180 + (st.days180 === 1 ? " Spieltag" : " Spieltagen") : "noch keine"),
+    tile("Höchstes Finish", c.hiCo ? String(c.hiCo) : "–", multi && c.hiCo ? "diese Saison: " + (st.hiCo || "–") + " · alle Saisons"
+      : st.coTops ? st.coTops + "× Tagesbestwert" : (st.hiCo ? "Saison-Bestwert" : "noch nicht erfasst")),
+    tile("Kürzestes Leg", c.bestLeg ? c.bestLeg + " Darts" : "–", multi && c.bestLeg ? "diese Saison: " + (st.bestLeg ? st.bestLeg + " Darts" : "–") + " · alle Saisons"
+      : st.legTops ? st.legTops + "× Tagesbestwert" : (st.bestLeg ? "Saison-Bestwert" : "noch nicht erfasst")),
     st.inTry ? tile("Double-In-Quote", pct(st.inHit, st.inTry), st.inHit + " von " + st.inTry + " Darts aufs Doppel") : null,
     st.tippGames ? tile("Tippspiele", st.tippWins + " von " + st.tippGames + " gewonnen", st.tipp ? "+" + st.tipp + " Punkte" : "noch keine Punkte") : null,
   ]);
