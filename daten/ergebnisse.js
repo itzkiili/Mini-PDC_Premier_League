@@ -74,7 +74,7 @@ const LIGA = {
   // Dieser Spieltag wird beim Öffnen der Seite angezeigt (weglassen = neuester)
   aktuell: 8,
   // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
-  stand: "2026-12-09T23:21:52.336Z",
+  stand: "2026-12-11T12:16:45.240Z",
 };
 
 const SPIELTAGE = [
@@ -470,6 +470,21 @@ const SPIELTAGE = [
     datum: "10.12.2026",
     modus: { sets: 2, setsFinale: 3, legsSet: 2 },
     spieler: ["Kilian", "Jonas", "Leon", "Ben", "Andres", "Tom", "Johannes", "Philipp"],
-    sieger: {},
+    sieger: {
+      VF1: "Kilian",
+    },
+    ergebnisse: {
+      VF1: { "Kilian": 2, "Jonas": 0 },
+    },
+    bonus: {
+      "Kilian": { co: 130, leg: 21 },
+      "Jonas": { co: 40, leg: 37 },
+    },
+    statistik: {
+      VF1: { "Kilian": { avg: 53.85, miss: 9, f9: 50.6, t100: 6, t140: 0, co: 130, leg: 21, sa: [57.81, 51.48], sm: [4, 5] }, "Jonas": { avg: 36.57, miss: 0, f9: 36.67, t100: 0, t140: 0, co: 40, leg: 37, sa: [33.06, 38.68], sm: [0, 0] } },
+    },
+    verlauf: {
+      VF1: [["Kilian", 23, 14, 1], ["Kilian", 29, 80, 1], ["Kilian", 27, 130, 2], ["Jonas", 37, 40, 2], ["Kilian", 21, 100, 2]],
+    },
   },
 ];
