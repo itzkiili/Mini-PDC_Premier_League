@@ -3,5 +3,13 @@
   "gruppe": "mini-pdc-premier-league",
   "tippsaisonId": "",
   "punkte": 3,
-  "namen": {}
+    "namen": {
+    "FlyingPhil": "Philipp",
+    "Andrés": "Andres",
+    "Tom": "Tom",
+    "Kilian": "Kilian",
+    "Leon": "Leon",
+    "Ben": "Ben",
+    "Madhouse-Mundi": "Johannes"
+    }
 }
