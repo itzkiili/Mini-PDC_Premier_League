@@ -74,7 +74,7 @@ const LIGA = {
   // Dieser Spieltag wird beim Öffnen der Seite angezeigt (weglassen = neuester)
   aktuell: 8,
   // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
-  stand: "2026-12-11T19:03:37.972Z",
+  stand: "2026-12-11T19:37:31.122Z",
 };
 
 const SPIELTAGE = [
@@ -481,6 +481,7 @@ const SPIELTAGE = [
       HF2: "Johannes",
       P7: "Jonas",
       P5: "Ben",
+      P3: "Leon",
     },
     ergebnisse: {
       VF1: { "Kilian": 2, "Jonas": 0 },
@@ -493,6 +494,7 @@ const SPIELTAGE = [
       HF2: { "Andres": 0, "Johannes": 2 },
       P7: { "Jonas": 2, "Tom": 0 },
       P5: { "Ben": 2, "Philipp": 1 },
+      P3: { "Leon": 2, "Andres": 0 },
     },
     bonus: {
       "Kilian": { co: 130, leg: 21 },
@@ -515,6 +517,7 @@ const SPIELTAGE = [
       HF2: { "Andres": { avg: 39.23, miss: 12, f9: 46.42, t100: 3, t140: 0, sa: [40.25, 38], sm: [11, 1] }, "Johannes": { avg: 45.89, miss: 17, f9: 56.58, t100: 0, t140: 0, co: 32, leg: 29, sa: [42.34, 50.1], sm: [7, 10] } },
       P7: { "Jonas": { avg: 35.9, miss: 19, f9: 33.67, t100: 1, t140: 0, co: 64, leg: 35, sa: [36.86, 34.55], sm: [8, 11] }, "Tom": { avg: 34.26, miss: 15, f9: 33.33, t100: 1, t140: 0, co: 2, leg: 43, sa: [34.86, 33.39], sm: [12, 3] } },
       P5: { "Ben": { avg: 28.62, miss: 69, f9: 45.46, t100: 2, t140: 0, co: 40, leg: 33, sa: [30.67, 26.96, 29.01], sm: [13, 31, 25] }, "Philipp": { avg: 27.44, miss: 71, f9: 42.17, t100: 2, t140: 0, co: 16, leg: 35, sa: [26.47, 28.83, 26.65], sm: [6, 30, 35] } },
+      P3: { "Leon": { avg: 37.65, miss: 33, f9: 50.07, t100: 1, t140: 1, co: 24, leg: 34, sa: [42.94, 34.76], sm: [8, 25] }, "Andres": { avg: 36.29, miss: 33, f9: 41.33, t100: 2, t140: 0, co: 20, leg: 35, sa: [40.22, 34.21], sm: [1, 32] } },
     },
     verlauf: {
       VF1: [["Kilian", 23, 14, 1], ["Kilian", 29, 80, 1], ["Kilian", 27, 130, 2], ["Jonas", 37, 40, 2], ["Kilian", 21, 100, 2]],
@@ -527,6 +530,7 @@ const SPIELTAGE = [
       HF2: [["Johannes", 37, 2, 1], ["Johannes", 34, 32, 1], ["Johannes", 31, 4, 2], ["Johannes", 29, 20, 2]],
       P7: [["Jonas", 42, 60, 1], ["Tom", 43, 2, 1], ["Jonas", 35, 24, 1], ["Jonas", 42, 64, 2], ["Jonas", 45, 20, 2]],
       P5: [["Ben", 62, 16, 1], ["Ben", 36, 18, 1], ["Philipp", 70, 2, 2], ["Ben", 49, 2, 2], ["Philipp", 35, 16, 2], ["Ben", 53, 24, 3], ["Philipp", 68, 4, 3], ["Ben", 33, 40, 3]],
+      P3: [["Leon", 36, 24, 1], ["Leon", 34, 4, 1], ["Leon", 43, 4, 2], ["Andres", 35, 20, 2], ["Leon", 49, 4, 2]],
     },
   },
 ];
