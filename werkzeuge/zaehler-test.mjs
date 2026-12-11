@@ -428,7 +428,13 @@ eq("Spezial: High Finish und kürzestes Leg (nur Bonus)", day.bonus, { Anna: { c
   const { computeStandings } = await import("../skripte/auswertung/tabelle.js");
   const { playerStats } = await import("../skripte/auswertung/statistik.js");
   const { recapFor } = await import("../skripte/auswertung/rueckblick.js");
-  const d = parseDataFile(fs.readFileSync(new URL("../daten/ergebnisse.js", import.meta.url), "utf8"));
+  // Laufende Saison; ist sie noch leer (neue Saison), die letzte archivierte
+  let d = parseDataFile(fs.readFileSync(new URL("../daten/ergebnisse.js", import.meta.url), "utf8"));
+  if (!d.tage.some(function (x) { return (x.spieler || []).some(Boolean) && Object.keys(x.sieger || {}).length; })) {
+    const dir = new URL("../daten/archiv/", import.meta.url);
+    const last = fs.readdirSync(dir).filter(function (f) { return /\.js$/.test(f); }).sort().pop();
+    d = parseDataFile(fs.readFileSync(new URL(last, dir), "utf8"));
+  }
   const alt = { liga: z.state.liga, days: z.state.days, resolved: z.state.resolved, rows: z.state.rows };
   z.state.liga = d.liga; z.state.days = d.tage; z.state.resolved = resolveAll(d.tage);
   z.state.rows = computeStandings(z.state.resolved).rows;
@@ -436,8 +442,19 @@ eq("Spezial: High Finish und kürzestes Leg (nur Bonus)", day.bonus, { Anna: { c
   const r = recapFor(top.name), st = playerStats(top.name);
   eq("Rückblick: Platz und Punkte wie Tabelle", [r.rank, r.points], [top.rank, top.points]);
   eq("Rückblick: Bilanz wie Spielerkarte", [r.matches.w, r.matches.l, r.n180 >= st.n180], [st.w, st.l, true]);
-  const siege = z.state.resolved.filter(function (x) { return x.places.some(function (p) { return p.place === 1 && p.name === top.name; }); }).length;
+  const siege = z.state.resolved.filter(function (x) { return !x.finals && x.places.some(function (p) { return p.place === 1 && p.name === top.name; }); }).length;
   eq("Rückblick: Spieltagsiege", r.dayWins, siege);
+  // Saisonübergreifend: dieselbe Saison als Archiv + laufend → Zähler doppelt, Bestwerte gleich
+  {
+    const { careerStats } = await import("../skripte/auswertung/statistik.js");
+    const altS = { seasons: z.state.seasons, archives: z.state.archives, view: z.state.archiveView };
+    const one = careerStats(top.name);
+    eq("Karriere: eine Saison wie Spielerkarte", [one.n180, one.hiCo, one.bestLeg, one.dec, one.seasons], [st.n180, st.hiCo, st.bestLeg, st.dec, 1]);
+    z.state.seasons = [{ id: "x1", name: "Vorher" }]; z.state.archives = { x1: d.tage }; z.state.archiveView = null;
+    const two = careerStats(top.name);
+    eq("Karriere: zwei Saisons", [two.n180, two.t140, two.dec, two.hiCo, two.bestLeg, two.seasons], [2 * st.n180, 2 * st.t140, 2 * st.dec, st.hiCo, st.bestLeg, 2]);
+    z.state.seasons = altS.seasons; z.state.archives = altS.archives; z.state.archiveView = altS.view;
+  }
   eq("Rückblick: bester Abend ist ein Spieltag des Spielers", z.state.resolved.some(function (x) { return x.nr === r.bestDay.nr && x.players.indexOf(top.name) >= 0; }), true);
   eq("Rückblick: bester Average ≥ Saison-Average", !r.bestAvg || r.avg === null || r.bestAvg.value >= r.avg, true);
   eq("Rückblick: Unbekannter Spieler", recapFor("Niemand"), null);

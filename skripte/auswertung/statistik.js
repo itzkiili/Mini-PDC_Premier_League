@@ -50,7 +50,8 @@ export function finalsPodium() {
 // ---------------------------------------------------------------------
 //  Alles für die Spielerkarte aus der angezeigten Saison
 // ---------------------------------------------------------------------
-export function playerStats(name) {
+// resolved: Spieltage einer Saison (Standard: die angezeigte Saison)
+export function playerStats(name, resolved) {
   const st = newAcc({
     name: name, days: 0, doneDays: 0, points: 0, best: null, bestCount: 0,
     w: 0, l: 0, lw: 0, ll: 0, legGames: 0, dec: 0, decW: 0, nil: 0,
@@ -63,7 +64,7 @@ export function playerStats(name) {
     if (tippWinners(t).indexOf(name) < 0) return;
     st.tipp += t.punkte; st.points += t.punkte; st.tippWins++;
   });
-  state.resolved.forEach(function (d, idx) {
+  (resolved || state.resolved).forEach(function (d, idx) {
     if (d.players.indexOf(name) < 0) return;
     const fin = !!d.finals;   // Finals: keine Punkte, kein Spieltag, aber Spiele und Bestwerte zählen
     const pl = d.places.filter(function (p) { return p.name === name; })[0];
@@ -143,6 +144,29 @@ export function playerStats(name) {
     .sort(function (a, b) { return (a.w - a.l) - (b.w - b.l) || legDiff(a) - legDiff(b) || (b.w + b.l) - (a.w + a.l); })[0];
   st.fav = fav || null; st.nem = nem || null;
   return st;
+}
+
+// ---------------------------------------------------------------------
+//  Bestwerte und Zähler über alle Saisons bis zur angezeigten (inkl. Finals):
+//  hiCo, bestLeg, t100, t140, tN, n180, n171, dec, decW
+// ---------------------------------------------------------------------
+const CAREER_SUM = ["t100", "t140", "tN", "n180", "n171", "dec", "decW"];
+export function careerStats(name) {
+  const earlier = earlierSeasons().map(function (s) { return s.resolved; });
+  const lists = earlier.concat([state.resolved]);
+  // archived: Anzahl früherer Saisons, in denen der Spieler dabei war
+  const out = { hiCo: null, bestLeg: null, seasons: 0, archived: 0 };
+  CAREER_SUM.forEach(function (k) { out[k] = 0; });
+  lists.forEach(function (resolved) {
+    if (!resolved.some(function (d) { return d.players.indexOf(name) >= 0; })) return;
+    const st = playerStats(name, resolved);
+    out.seasons++;
+    if (resolved !== state.resolved) out.archived++;
+    CAREER_SUM.forEach(function (k) { out[k] += st[k] || 0; });
+    if (st.hiCo !== null && (out.hiCo === null || st.hiCo > out.hiCo)) out.hiCo = st.hiCo;
+    if (st.bestLeg !== null && (out.bestLeg === null || st.bestLeg < out.bestLeg)) out.bestLeg = st.bestLeg;
+  });
+  return out;
 }
 
 // ---------------------------------------------------------------------
