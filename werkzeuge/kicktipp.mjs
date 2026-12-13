@@ -85,7 +85,7 @@ export function applyKicktipp(liga, ranking, konfig, bekannt, heute) {
     if (unbekannt.indexOf(kt) < 0) unbekannt.push(kt);
     return null;
   };
-  const punkte = Number(konfig.punkte) || 3;
+  const punkte = Number(konfig.punkte) || 2;
   const neueListe = alt.filter(function (t) { return t.kicktipp === undefined || t.kicktipp === null; });
   let neu = 0, geaendert = 0;
   const gesehen = {};
