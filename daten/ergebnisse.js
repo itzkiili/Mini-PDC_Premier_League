@@ -69,11 +69,12 @@ const LIGA = {
   streichen: 1,
   // Tippspiele: tipps = Punkte im Tippspiel, punkte = bekommt nur der Gewinner (Spalte „Tipp“)
   tippspiele: [
-    { name: "Kicktipp Spieltag 1", datum: "11.12.2026", tipps: { "Philipp": 12, "Andres": 12, "Ben": 8, "Kilian": 12, "Leon": 8, "Tom": 12, "Johannes": 8 }, punkte: 3, kicktipp: 1 },
-    { name: "Kicktipp Spieltag 2", datum: "13.12.2026", tipps: { "Philipp": 16, "Andres": 16, "Ben": 18, "Kilian": 12, "Leon": 14, "Tom": 6, "Johannes": 10 }, punkte: 3, kicktipp: 2 },
+    { name: "Kicktipp Spieltag 1", datum: "11.12.2026", tipps: { "Philipp": 12, "Andres": 12, "Ben": 8, "Kilian": 12, "Johannes": 8, "Leon": 8, "Tom": 12 }, punkte: 3, kicktipp: 1 },
+    { name: "Kicktipp Spieltag 2", datum: "13.12.2026", tipps: { "Philipp": 16, "Andres": 16, "Ben": 18, "Kilian": 12, "Johannes": 10, "Leon": 14, "Tom": 6 }, punkte: 3, kicktipp: 2 },
+    { name: "Kicktipp Spieltag 3", datum: "14.12.2026", tipps: { "Philipp": 22, "Andres": 20, "Ben": 18, "Kilian": 20, "Johannes": 22, "Leon": 18, "Tom": 20 }, punkte: 3, kicktipp: 3 },
   ],
   // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
-  stand: "2026-12-13T00:21:43.624Z",
+  stand: "2026-12-14T10:10:18.201Z",
 };
 
 const SPIELTAGE = [
