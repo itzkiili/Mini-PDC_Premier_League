@@ -69,12 +69,15 @@ const LIGA = {
   streichen: 1,
   // Tippspiele: tipps = Punkte im Tippspiel, punkte = bekommt nur der Gewinner (Spalte „Tipp“)
   tippspiele: [
-    { name: "Kicktipp Spieltag 1", datum: "11.12.2026", tipps: { "Philipp": 12, "Andres": 12, "Ben": 8, "Kilian": 12, "Johannes": 8, "Leon": 8, "Tom": 12 }, punkte: 3, kicktipp: 1 },
-    { name: "Kicktipp Spieltag 2", datum: "13.12.2026", tipps: { "Philipp": 16, "Andres": 16, "Ben": 18, "Kilian": 12, "Johannes": 10, "Leon": 14, "Tom": 6 }, punkte: 3, kicktipp: 2 },
-    { name: "Kicktipp Spieltag 3", datum: "14.12.2026", tipps: { "Philipp": 22, "Andres": 20, "Ben": 18, "Kilian": 20, "Johannes": 22, "Leon": 18, "Tom": 20 }, punkte: 3, kicktipp: 3 },
+    { name: "Kicktipp Spieltag 1", datum: "11.12.2026", tipps: { "Philipp": 12, "Andres": 12, "Kilian": 12, "Ben": 8, "Johannes": 8, "Leon": 8, "Tom": 12 }, punkte: 3, kicktipp: 1 },
+    { name: "Kicktipp Spieltag 2", datum: "13.12.2026", tipps: { "Philipp": 16, "Andres": 16, "Kilian": 12, "Ben": 18, "Johannes": 10, "Leon": 14, "Tom": 6 }, punkte: 3, kicktipp: 2 },
+    { name: "Kicktipp Spieltag 3", datum: "14.12.2026", tipps: { "Philipp": 22, "Andres": 20, "Kilian": 20, "Ben": 18, "Johannes": 22, "Leon": 18, "Tom": 20 }, punkte: 3, kicktipp: 3 },
+    { name: "Kicktipp Spieltag 4", datum: "17.12.2026", tipps: { "Philipp": 10, "Andres": 10, "Kilian": 6, "Ben": 10, "Johannes": 10, "Leon": 8, "Tom": 0 }, punkte: 3, kicktipp: 4 },
+    { name: "Kicktipp Spieltag 5", datum: "17.12.2026", tipps: { "Philipp": 14, "Andres": 16, "Kilian": 16, "Ben": 14, "Johannes": 16, "Leon": 14, "Tom": 0 }, punkte: 3, kicktipp: 5 },
+    { name: "Kicktipp Spieltag 6", datum: "17.12.2026", tipps: { "Philipp": 14, "Andres": 14, "Kilian": 18, "Ben": 14, "Johannes": 16, "Leon": 12, "Tom": 16 }, punkte: 3, kicktipp: 6 },
   ],
   // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
-  stand: "2026-12-14T10:10:18.201Z",
+  stand: "2026-12-16T23:02:12.394Z",
 };
 
 const SPIELTAGE = [
