@@ -79,8 +79,14 @@ const LIGA = {
     { name: "Kicktipp Spieltag 8", datum: "18.12.2026", tipps: { "Kilian": 2, "Andres": 4, "Johannes": 4, "Philipp": 4, "Ben": 0, "Leon": 2, "Tom": 0 }, punkte: 3, kicktipp: 8 },
   ],
   // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
-  stand: "2026-12-18T16:44:26.093Z",
+  stand: "2026-12-21T12:00:54.079Z",
 };
 
 const SPIELTAGE = [
+  {
+    nr: 1,
+    datum: "21.12.2026",
+    spieler: ["Kilian", "Johannes", "Andres", "Philipp"],
+    sieger: {},
+  },
 ];
