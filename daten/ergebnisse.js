@@ -69,17 +69,22 @@ const LIGA = {
   streichen: 1,
   // Tippspiele: tipps = Punkte im Tippspiel, punkte = bekommt nur der Gewinner (Spalte „Tipp“)
   tippspiele: [
-    { name: "Kicktipp Spieltag 1", datum: "11.12.2026", tipps: { "Kilian": 12, "Andres": 12, "Johannes": 8, "Philipp": 12, "Ben": 8, "Leon": 8, "Tom": 12 }, punkte: 3, kicktipp: 1 },
-    { name: "Kicktipp Spieltag 2", datum: "13.12.2026", tipps: { "Kilian": 12, "Andres": 16, "Johannes": 10, "Philipp": 16, "Ben": 18, "Leon": 14, "Tom": 6 }, punkte: 3, kicktipp: 2 },
-    { name: "Kicktipp Spieltag 3", datum: "14.12.2026", tipps: { "Kilian": 20, "Andres": 20, "Johannes": 22, "Philipp": 22, "Ben": 18, "Leon": 18, "Tom": 20 }, punkte: 3, kicktipp: 3 },
-    { name: "Kicktipp Spieltag 4", datum: "17.12.2026", tipps: { "Kilian": 6, "Andres": 10, "Johannes": 10, "Philipp": 10, "Ben": 10, "Leon": 8, "Tom": 0 }, punkte: 3, kicktipp: 4 },
-    { name: "Kicktipp Spieltag 5", datum: "17.12.2026", tipps: { "Kilian": 16, "Andres": 16, "Johannes": 16, "Philipp": 14, "Ben": 14, "Leon": 14, "Tom": 0 }, punkte: 3, kicktipp: 5 },
-    { name: "Kicktipp Spieltag 6", datum: "17.12.2026", tipps: { "Kilian": 22, "Andres": 16, "Johannes": 18, "Philipp": 16, "Ben": 16, "Leon": 14, "Tom": 18 }, punkte: 3, kicktipp: 6 },
-    { name: "Kicktipp Spieltag 7", datum: "18.12.2026", tipps: { "Kilian": 20, "Andres": 16, "Johannes": 18, "Philipp": 12, "Ben": 20, "Leon": 16, "Tom": 0 }, punkte: 3, kicktipp: 7 },
-    { name: "Kicktipp Spieltag 8", datum: "18.12.2026", tipps: { "Kilian": 2, "Andres": 4, "Johannes": 4, "Philipp": 4, "Ben": 0, "Leon": 2, "Tom": 0 }, punkte: 3, kicktipp: 8 },
+    { name: "Kicktipp Spieltag 1", datum: "11.12.2026", tipps: { "Kilian": 12, "Andres": 12, "Johannes": 8, "Ben": 8, "Leon": 8, "Philipp": 12, "Tom": 12 }, punkte: 3, kicktipp: 1 },
+    { name: "Kicktipp Spieltag 2", datum: "13.12.2026", tipps: { "Kilian": 12, "Andres": 16, "Johannes": 10, "Ben": 18, "Leon": 14, "Philipp": 16, "Tom": 6 }, punkte: 3, kicktipp: 2 },
+    { name: "Kicktipp Spieltag 3", datum: "14.12.2026", tipps: { "Kilian": 20, "Andres": 20, "Johannes": 22, "Ben": 18, "Leon": 18, "Philipp": 22, "Tom": 20 }, punkte: 3, kicktipp: 3 },
+    { name: "Kicktipp Spieltag 4", datum: "17.12.2026", tipps: { "Kilian": 6, "Andres": 10, "Johannes": 10, "Ben": 10, "Leon": 8, "Philipp": 10, "Tom": 0 }, punkte: 3, kicktipp: 4 },
+    { name: "Kicktipp Spieltag 5", datum: "17.12.2026", tipps: { "Kilian": 16, "Andres": 16, "Johannes": 16, "Ben": 14, "Leon": 14, "Philipp": 14, "Tom": 0 }, punkte: 3, kicktipp: 5 },
+    { name: "Kicktipp Spieltag 6", datum: "17.12.2026", tipps: { "Kilian": 22, "Andres": 16, "Johannes": 18, "Ben": 16, "Leon": 14, "Philipp": 16, "Tom": 18 }, punkte: 3, kicktipp: 6 },
+    { name: "Kicktipp Spieltag 7", datum: "18.12.2026", tipps: { "Kilian": 20, "Andres": 16, "Johannes": 18, "Ben": 20, "Leon": 16, "Philipp": 12, "Tom": 0 }, punkte: 3, kicktipp: 7 },
+    { name: "Kicktipp Spieltag 8", datum: "18.12.2026", tipps: { "Kilian": 22, "Andres": 22, "Johannes": 18, "Ben": 16, "Leon": 20, "Philipp": 14, "Tom": 0 }, punkte: 3, kicktipp: 8 },
+    { name: "Kicktipp Spieltag 9", datum: "24.12.2026", tipps: { "Kilian": 20, "Andres": 12, "Johannes": 16, "Ben": 14, "Leon": 16, "Philipp": 12, "Tom": 0 }, punkte: 3, kicktipp: 9 },
+    { name: "Kicktipp Spieltag 10", datum: "24.12.2026", tipps: { "Kilian": 20, "Andres": 18, "Johannes": 18, "Ben": 16, "Leon": 14, "Philipp": 16, "Tom": 0 }, punkte: 3, kicktipp: 10 },
+    { name: "Kicktipp Spieltag 11", datum: "24.12.2026", tipps: { "Kilian": 16, "Andres": 8, "Johannes": 18, "Ben": 12, "Leon": 10, "Philipp": 14, "Tom": 0 }, punkte: 3, kicktipp: 11 },
+    { name: "Kicktipp Spieltag 12", datum: "24.12.2026", tipps: { "Kilian": 6, "Andres": 12, "Johannes": 12, "Ben": 14, "Leon": 14, "Philipp": 10, "Tom": 0 }, punkte: 3, kicktipp: 12 },
+    { name: "Kicktipp Spieltag 13", datum: "24.12.2026", tipps: { "Kilian": 10, "Andres": 12, "Johannes": 6, "Ben": 10, "Leon": 10, "Philipp": 6, "Tom": 0 }, punkte: 3, kicktipp: 13 },
   ],
   // Zeitpunkt der letzten Speicherung (wird automatisch gesetzt)
-  stand: "2026-12-21T12:00:54.079Z",
+  stand: "2026-12-24T21:38:50.676Z",
 };
 
 const SPIELTAGE = [
